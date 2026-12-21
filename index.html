@@ -129,24 +129,43 @@ const WEATHERS=[
 let weatherOverride=new URLSearchParams(location.search).get('weather');
 function weatherAt(t){
  if(weatherOverride){const w=WEATHERS.find(w=>w.id===weatherOverride);if(w)return{...w,from:w,to:w,mix:0};}
- const period=30,idx=((Math.floor(t/period)%6)+6)%6,phase=t%period,cur=WEATHERS[idx],nxt=WEATHERS[(idx+1)%6];
- const mix=phase>period-6?Math.min(1,(phase-(period-6))/6):0,smooth=mix*mix*(3-2*mix);
- const out={id:smooth>.5?nxt.id:cur.id,icon:smooth>.5?nxt.icon:cur.icon,en:smooth>.5?nxt.en:cur.en,idn:smooth>.5?nxt.idn:cur.idn,from:cur,to:nxt,mix:smooth};
- for(const k of['wind','ripple','rain','fog','cloud','dark','star','sun'])out[k]=cur[k]+(nxt[k]-cur[k])*smooth;
- return out;}
+ const period=30,idx=((Math.floor(t/period)%6)+6)%6,cur=WEATHERS[idx];
+ return{...cur,from:cur,to:cur,mix:0};/* satu cuaca saja, ganti tegas tiap 30 dtk, tidak campur (Rey) */}
 window.__setWeather=id=>{weatherOverride=id;updateHUD();};
 window.__weather=()=>weatherAt(elapsed);
 
 /* ---------- Audio: musik pentatonik + SFX (WebAudio, tanpa file) ---------- */
-let AC=null,muted=false,musicTimer=null,noteIdx=0;
-function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}}
+let AC=null,muted=false,musicTimer=null,noteIdx=0,masterGain=null,ambienceOn=false;
+function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  masterGain=AC.createGain();masterGain.gain.value=muted?0:1;masterGain.connect(AC.destination);startAmbience();}
+ if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}}
+/* Ambience pantai prosedural (tanpa file/lagu berhak cipta): ombak + angin dari noise terfilter, loop halus */
+function startAmbience(){if(ambienceOn||!AC)return;ambienceOn=true;try{
+ const len=AC.sampleRate*4,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+ let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;ch[i]=last*3.2;}/* pink-ish noise */
+ const mk=(type,freq,q,g0,lfoF,lfoAmt)=>{const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const g=AC.createGain();g.gain.value=g0;const lfo=AC.createOscillator();lfo.frequency.value=lfoF;
+  const lg=AC.createGain();lg.gain.value=lfoAmt;lfo.connect(lg);lg.connect(g.gain);
+  src.connect(f);f.connect(g);g.connect(masterGain);src.start();lfo.start();};
+ mk('lowpass',420,.4,.16,.09,.10);   /* ombak datang-pergi ~11 dtk */
+ mk('bandpass',900,.6,.028,.05,.02); /* angin laut lembut */
+ mk('lowpass',180,.3,.07,.13,.045);  /* debur jauh */
+}catch(e){}}
+function gullCry(){/* camar: dua lengkingan turun, jarang */
+ tone(1450+Math.random()*250,.28,'sine',.028,0,-650);
+ tone(1320+Math.random()*220,.34,'sine',.022,.34,-580);}
 function tone(f,d=.18,type='sine',v=.16,when=0,slide=0){if(muted)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;
  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+ o.connect(g).connect(masterGain||a.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
 const SCALE=[261.63,293.66,329.63,392,440,523.25,587.33,659.25];
 function musicStep(){if(state!=='play'||muted)return;const seq=[0,2,4,5,4,2,1,2,0,2,4,7,5,4,2,1];
- tone(SCALE[seq[noteIdx%seq.length]],.42,'triangle',.055);if(noteIdx%4===0)tone(SCALE[seq[noteIdx%seq.length]]/2,.9,'sine',.05);noteIdx++;}
+ const f=SCALE[seq[noteIdx%seq.length]];
+ if(noteIdx%2===0){tone(f,1.1,'sine',.045);tone(f*2.76,.5,'sine',.012);tone(f*5.4,.22,'sine',.005);}/* gamelan lembut: nada + harmonik logam */
+ if(noteIdx%8===0)tone(f/2,2.2,'sine',.04); /* gong rendah pelan */
+ if(Math.random()<.045)gullCry(); /* camar sesekali */
+ noteIdx++;}
 const sfx={catch:()=>{tone(880,.14,'sine',.18);tone(1318,.22,'sine',.14,.07);},
  gate:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.18,i*.11));},
  hurt:()=>tone(220,.32,'sawtooth',.16,0,-140),bump:()=>tone(140,.12,'square',.08),
@@ -165,14 +184,14 @@ function reset(){
  score=0;light=0;gatesDone=0;lives=3;timeLeft=180;elapsed=0;invuln=0;shake=0;combo=0;comboT=0;
  player.x=0;player.z=34;player.vx=0;player.vz=0;player.ang=-Math.PI/2;camAng=-Math.PI/2;
  gates.forEach(g=>g.done=false);particles=[];shots=[];fireCd=0;sunkCount=0;enemyShootCd=0;
- enemies=[[-46,18],[46,12],[0,-18]].map((p,i)=>({x:p[0],z:p[1],vx:0,vz:0,ang:Math.PI/2,hp:2,state:'chase',sinkT:0,respawnT:0,shootT:5.5+i*2.5,bob:i*2.1}));
+ enemies=[[-54,-6],[54,-44],[-6,-57]].map((p,i)=>({x:p[0],z:p[1],vx:0,vz:0,ang:Math.PI/2,hp:2,state:'chase',sinkT:0,respawnT:0,shootT:16+i*8,bob:i*2.1}));/* jauh & terpencar, tidak gerombol */
  fireflies=[];for(let i=0;i<26;i++)fireflies.push(spawnFly());
  guardians=[{x:-29,z:-21,baseX:-29,baseZ:-21,ph:0},{x:29,z:-25,baseX:29,baseZ:-25,ph:2.1},{x:0,z:-41,baseX:0,baseZ:-41,ph:4.2}];
- towers=[[-21,2],[21,-4],[-28,-35],[28,-39],[-13,-38],[16,-48]].map((p,i)=>({x:p[0],z:p[1],v:i,h:[8,11,9.5,12,8.5,10.5][i]}));
- trees=[];const islC=[[-38,-34,11],[38,-30,11],[0,-52,12],[-50,0,8],[50,-6,8],[-49,-50,9],[49,-52,9]];
+ towers=[[-21,2],[21,-4],[-28,-35],[28,-39],[-13,-38],[16,-48],[-36,14],[36,16],[0,57],[-52,-22],[52,20],[-24,50],[24,50]].map((p,i)=>({x:p[0],z:p[1],v:i%6,h:[8,11,9.5,12,8.5,10.5,9,10,8,11.5,9.5,8.5,10][i]}));
+ trees=[];const islC=[[-38,-34,11],[38,-30,11],[0,-52,12],[-50,0,8],[50,-6,8],[-49,-50,9],[49,-52,9],[-48,36,8],[48,36,8],[-24,50,7],[24,50,7],[-36,14,6],[36,16,6],[-52,-22,7],[52,20,7],[0,57,6]];
  islC.forEach((c,ci)=>{const n=2+(ci%3);for(let i=0;i<n;i++){const a=ci*1.7+i*2.4+.6,r=c[2]*(.52+.13*((i+ci)%3));
   trees.push({x:c[0]+Math.cos(a)*r,z:c[1]+Math.sin(a)*r*.78,s:.75+((ci*7+i*3)%5)/9});}});
- houses=[[-50,0],[50,-6],[-49,-50],[49,-52]].map(p=>({x:p[0],z:p[1]}));
+ houses=[[-50,0],[50,-6],[-49,-50],[49,-52],[-48,36],[48,36],[-14,38],[15,40]].map(p=>({x:p[0],z:p[1]}));
  updateHUD();
 }
 function spawnFly(){let x,z,tries=0;
@@ -233,7 +252,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||state!=='play'
  const w=screenToWorld(e.clientX,e.clientY);if(w)fireCannon(w.x,w.z);});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouseAim.down=false;});
 addEventListener('blur',()=>{mouseAim.down=false;for(const k in keys)keys[k]=false;});
-function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?tr('🔇 Bisu','🔇 Muted'):tr('🔊 Suara','🔊 Sound');if(!muted)audio();}
+function toggleMute(){muted=!muted;if(masterGain)masterGain.gain.linearRampToValueAtTime(muted?0:1,AC.currentTime+.15);$('muteBtn').textContent=muted?tr('🔇 Bisu','🔇 Muted'):tr('🔊 Suara','🔊 Sound');if(!muted)audio();}
 $('muteBtn').onclick=toggleMute;
 function applyLang(){$('langBtn').textContent=LANG==='id'?'🌐 EN':'🌐 ID';
  $('muteBtn').textContent=muted?tr('🔇 Bisu','🔇 Muted'):tr('🔊 Suara','🔊 Sound');
@@ -253,7 +272,7 @@ function togglePause(){if(state==='play'){state='pause';$('pausePanel').classLis
 $('pauseBtn').onclick=()=>{audio();togglePause();};
 $('resumeBtn').onclick=togglePause;
 function startGame(){audio();reset();state='play';$('startPanel').classList.add('hidden');$('endPanel').classList.add('hidden');$('pausePanel').classList.add('hidden');
- if(!musicTimer)musicTimer=setInterval(musicStep,340);}
+ if(!musicTimer)musicTimer=setInterval(musicStep,520);}
 $('startBtn').onclick=e=>{e.currentTarget.blur();startGame();};$('againBtn').onclick=e=>{e.currentTarget.blur();startGame();};
 function endGame(win,reason){state=win?'win':'lose';if(win){score+=Math.ceil(timeLeft)*10+lives*250;sfx.win();}else sfx.lose();
  updateHUD();$('endTitle').textContent=win?tr('🌅 FAJAR MENANG!','🌅 DAWN WINS!'):tr('🌑 LENTERA PADAM','🌑 THE LANTERN FADES');
@@ -294,21 +313,28 @@ function update(dt){
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0;}
  if(timeLeft<=0){timeLeft=0;updateHUD();endGame(false,tr('Fajar tiba sebelum semua gerbang menyala. Sawah masih gelap…','Dawn arrived before every gate was lit. The islands are still dark…'));return;}
  /* steering kamera chase: atas=maju, bawah=mundur lurus, kiri/kanan=belok (tidak muter sendiri) */
- const inR=clamp((keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joyVec.x,-1,1);
- const inF=clamp((keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-joyVec.y,-1,1);
+ /* belok mudah (Rey): deadzone kecil .04, kurva respons lembut, belok cepat tapi halus */
+ const rawR=clamp((keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joyVec.x,-1,1);
+ const rawF=clamp((keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-joyVec.y,-1,1);
+ const curve=v=>Math.abs(v)<=.04?0:Math.sign(v)*Math.pow((Math.abs(v)-.04)/.96,.72);
+ const inR=curve(rawR),inF=curve(rawF);
  const boost=(keys['shift']||boostTouch)?1.65:1,MAX=17*boost;
- if(Math.abs(inF)<=.08&&Math.abs(inR)>.08)player.ang+=inR*dt*1.5;/* belok di tempat */
- const dirAng=player.ang+inR*.55*Math.sign(inF||1);
- const desVx=Math.cos(dirAng)*inF*MAX,desVz=Math.sin(dirAng)*inF*MAX;
- const kk=Math.min(1,dt*3.4);player.vx+=(desVx-player.vx)*kk;player.vz+=(desVz-player.vz)*kk;
+ /* arah tujuan relatif kamera: analog miring = belok ke arah itu, laju belok dibatasi halus */
+ if(inF>.04){const want=camAng+Math.atan2(inR,inF);let d=want-player.ang;
+  while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
+  const maxTurn=1.75*dt*clamp(Math.abs(d)/.85,.22,1);player.ang+=clamp(d,-maxTurn,maxTurn);}
+ else if(inF<-.04)player.ang-=inR*dt*1.5;/* mundur: setir terbalik seperti kapal asli */
+ else if(Math.abs(inR)>.04)player.ang+=inR*dt*1.9;/* belok di tempat */
+ const desVx=Math.cos(player.ang)*inF*MAX,desVz=Math.sin(player.ang)*inF*MAX;
+ const kk=Math.min(1,dt*5.4);player.vx+=(desVx-player.vx)*kk;player.vz+=(desVz-player.vz)*kk;
  const wth=weatherAt(elapsed),windAng=.7+Math.sin(elapsed*.05)*.8,gust=wth.id==='storm'?.7+.6*Math.abs(Math.sin(elapsed*1.7)):1;
  player.vx+=Math.cos(windAng)*wth.wind*gust*dt;player.vz+=Math.sin(windAng)*wth.wind*gust*dt;
- if(Math.abs(inF)<=.08&&Math.abs(inR)<=.08){player.vx*=Math.pow(.12,dt);player.vz*=Math.pow(.12,dt);}
+ if(Math.abs(inF)<=.04&&Math.abs(inR)<=.04){player.vx*=Math.pow(.12,dt);player.vz*=Math.pow(.12,dt);}
  const sp=Math.hypot(player.vx,player.vz);if(sp>MAX){player.vx*=MAX/sp;player.vz*=MAX/sp;}
  player.x=clamp(player.x+player.vx*dt,-WORLD,WORLD);player.z=clamp(player.z+player.vz*dt,-WORLD,WORLD);
  if(sp>1.2&&(player.vx*Math.cos(player.ang)+player.vz*Math.sin(player.ang))>0){const target=Math.atan2(player.vz,player.vx);let d=target-player.ang;
-  while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;player.ang+=d*Math.min(1,dt*3.4);}
- {let d=player.ang-camAng;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;camAng+=d*Math.min(1,dt*2.8);}
+  while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;player.ang+=d*Math.min(1,dt*2.2);}
+ {let d=player.ang-camAng;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;camAng+=d*Math.min(1,dt*4.4);}
  player.bob+=dt*(2+sp*.35);player.y=2.2+Math.sin(player.bob)*.28*weatherAt(elapsed).ripple;
  if(boost>1&&sp>8&&Math.random()<.6)spawnP(player.x-Math.cos(player.ang)*2,player.y,player.z-Math.sin(player.ang)*2,-player.vx*.25,-1,-player.vz*.25,.5,'#ffd26e');
  /* menara bambu: tabrakan lunak (dorong keluar) */
@@ -352,16 +378,18 @@ function update(dt){
  if(mouseAim.down&&fireCd<=0){const w=screenToWorld(mouseAim.x,mouseAim.y);if(w)fireCannon(w.x,w.z);}
  for(const e of enemies){
   if(e.state==='sinking'){e.sinkT+=dt;if(Math.random()<.5)splashAt(e.x,e.z,false);
-   if(e.sinkT>2.6){e.state='gone';e.respawnT=8;}continue;}
+   if(e.sinkT>2.6){e.state='gone';e.respawnT=28;}/* muncul lagi jarang */continue;}
   if(e.state==='gone'){e.respawnT-=dt;
    if(e.respawnT<=0){let bx=0,bz=0,bd=-1;
-    for(let k=0;k<12;k++){const a=Math.random()*6.283,cx=clamp(player.x+Math.cos(a)*58,-WORLD+4,WORLD-4),cz=clamp(player.z+Math.sin(a)*58,-WORLD+4,WORLD-4);
-     const dd=(cx-player.x)**2+(cz-player.z)**2;if(dd>bd){bd=dd;bx=cx;bz=cz;}}
-    e.x=bx;e.z=bz;e.vx=0;e.vz=0;e.hp=2;e.state='chase';e.shootT=6;
+    for(let k=0;k<24;k++){const a=Math.random()*6.283,cx=clamp(player.x+Math.cos(a)*62,-WORLD+4,WORLD-4),cz=clamp(player.z+Math.sin(a)*62,-WORLD+4,WORLD-4);
+     let dd=(cx-player.x)**2+(cz-player.z)**2;
+     for(const o of enemies)if(o!==e&&o.state==='chase')dd=Math.min(dd,((cx-o.x)**2+(cz-o.z)**2)*1.6);/* pisah jauh dari musuh lain */
+     if(dd>bd){bd=dd;bx=cx;bz=cz;}}
+    e.x=bx;e.z=bz;e.vx=0;e.vz=0;e.hp=2;e.state='chase';e.shootT=14;
     showMsg('🏴‍☠️ '+tr('Kapal bajak laut lain datang!','Another pirate ship approaches!'));}continue;}
   const dx=player.x-e.x,dz=player.z-e.z,dist=Math.hypot(dx,dz)||1;
-  const want=dist>26?1:(dist<17?-.55:0); /* dekati, lalu orbit/jaga jarak */
-  const orbit=.5,desVx=(dx/dist*want-dz/dist*orbit)*9.5,desVz=(dz/dist*want+dx/dist*orbit)*9.5;
+  const want=dist>58?0:(dist>34?1:(dist<22?-.55:0)); /* jauh: patroli santai, tidak ngejar terus */
+  const orbit=dist>58?.22:.34,espd=dist>58?3.2:6.8,desVx=(dx/dist*want-dz/dist*orbit)*espd,desVz=(dz/dist*want+dx/dist*orbit)*espd;
   const ek=Math.min(1,dt*1.6);e.vx+=(desVx-e.vx)*ek;e.vz+=(desVz-e.vz)*ek;
   e.x=clamp(e.x+e.vx*dt,-WORLD,WORLD);e.z=clamp(e.z+e.vz*dt,-WORLD,WORLD);e.bob+=dt*2.4;
   const esp=Math.hypot(e.vx,e.vz);
@@ -371,12 +399,12 @@ function update(dt){
    const ddx=e.x-isl[0],ddz=e.z-isl[1],q=(ddx*ddx)/(rx*rx)+(ddz*ddz)/(rz*rz);
    if(q<1){const k=1/Math.sqrt(q||.0001);e.x=isl[0]+ddx*k;e.z=isl[1]+ddz*k;}}
   for(const o of enemies){if(o===e||o.state!=='chase')continue;const d2=dist2(e,o);
-   if(d2<64&&d2>.01){const d=Math.sqrt(d2);e.x+=(e.x-o.x)/d*dt*6;e.z+=(e.z-o.z)/d*dt*6;}}
+   if(d2<900&&d2>.01){const d=Math.sqrt(d2),push=(30-d)/30*dt*7;e.x+=(e.x-o.x)/d*push;e.z+=(e.z-o.z)/d*push;}}/* jaga jarak antar musuh >=~30 */
   e.shootT-=dt;
-  if(e.shootT<=0&&enemyShootCd<=0&&dist<34&&dist>8){e.shootT=6.5+Math.random()*3;enemyShootCd=2.4;
-   const spread=(Math.random()-.5)*13,T=clamp(dist/22,.6,1.6);
+  if(e.shootT<=0&&enemyShootCd<=0&&dist<30&&dist>10){e.shootT=12+Math.random()*6;enemyShootCd=5.5;/* tembak jarang */
+   const spread=(Math.random()-.5)*19,T=clamp(dist/22,.6,1.6);
    shots.push({x:e.x+Math.cos(e.ang)*3.2,y:4.4,z:e.z+Math.sin(e.ang)*3.2,
-    vx:(dx+spread)/T,vy:(2.2-4.4)/T+11*T,vz:(dz+(Math.random()-.5)*13)/T,from:'enemy',t:0});
+    vx:(dx+spread)/T,vy:(2.2-4.4)/T+11*T,vz:(dz+(Math.random()-.5)*19)/T,from:'enemy',t:0});
    sfx.cannon();burst(e.x+Math.cos(e.ang)*3.8,4.6,e.z+Math.sin(e.ang)*3.8,'#ffb020',8);}}
  /* peluru meriam melengkung */
  for(const sh of shots){sh.t+=dt;sh.vy-=22*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.z+=sh.vz*dt;
@@ -402,7 +430,7 @@ function update(dt){
 }
 
 /* ---------- Renderer 3D ---------- */
-let cam={x:0,y:40,z:82,back:47},faces=[];
+let cam={x:0,y:54,z:98,back:64},faces=[];let dolphinPod=null,dolphinNext=28;/* pertama ~28dtk, lalu tiap 50-100dtk */
 function project(x,y,z){
  /* kamera chase: putar dunia relatif heading kapal -> kapal selalu menghadap atas layar */
  const rx=x-player.x,rz=z-player.z,ca=Math.cos(camAng),sa=Math.sin(camAng);
@@ -448,7 +476,12 @@ function beam(a,b,w,color,alpha=1){const dx=b[0]-a[0],dz=b[2]-a[2],m=Math.hypot(
  poly([[a[0]+px,a[1],a[2]+pz],[a[0]-px,a[1],a[2]-pz],[b[0]-px,b[1],b[2]-pz],[b[0]+px,b[1],b[2]+pz]],color,alpha,false);}
 const ISLANDS=[[-38,-34,8.6,1.3],[38,-30,8.6,4.1],[0,-52,9.2,2.6],[-50,0,6.2,5.2],[50,-6,6.2,.7],[-49,-50,6.8,3.4],[49,-52,6.8,6.0],
  [-21,2,3.9,1.9],[21,-4,3.9,4.8],[-28,-35,3.9,2.2],[28,-39,3.9,5.6],[-13,-38,3.9,.4],[16,-48,3.9,3.1],
- [-29,-21,4.7,2.4,1],[29,-25,4.7,5.1,1],[0,-41,4.7,3.7,1]];/* 3 terakhir: pulau batu patung Kala */
+ [-29,-21,4.7,2.4,1],[29,-25,4.7,5.1,1],[0,-41,4.7,3.7,1],
+ /* bangunan semua area (Rey): pulau kampung selatan/barat/timur, jalur air lebar tetap terbuka */
+ [-48,36,6.2,1.1],[48,36,6.2,3.9],[-24,50,5.6,5.4],[24,50,5.6,.9],[0,57,4.6,2.8],
+ [-36,14,4.4,4.4],[36,16,4.4,1.6],[-52,-22,5.2,2.2],[52,20,5.2,5.8],[-14,38,3.6,3.3],[15,40,3.6,6.1]];
+const GAPURAS=[[-48,31,.4],[48,31,-.4],[-24,45,.2],[24,45,-.2],[-50,-5,.9],[50,-11,-.9],[0,52,0],[-36,9,.5],[36,11,-.5]];
+const DERMAGAS=[[-43,38,.3],[43,38,2.84],[-20,54,1.2],[20,54,1.94],[-45,2,0],[45,-4,3.14],[-14,42,1.57],[15,44,1.57],[0,60,1.57]];
 function drawIsland(x,z,r,seed,t,stone){
  blob(x,z+2.6,r*1.06,-.34,'rgba(0,10,25,.55)',.34,seed);          /* bayangan lembut miniatur */
  blob(x,z,r*1.14,-.22,'#7dd3fc',.20,seed);                        /* air dangkal */
@@ -502,21 +535,19 @@ function drawWorld(t){
  og.addColorStop(.30,'rgba(10,58,99,.96)');og.addColorStop(1,'#062a4a');
  ctx.fillStyle=og;ctx.fillRect(0,H*.20,W,H*.80);
  /* senja: langit oranye-ungu, matahari rendah, pantulan emas di air */
- if(wth.sun>0){const sg=ctx.createLinearGradient(0,0,0,H);
+ if(wth.sun>0){const sg=ctx.createLinearGradient(0,0,0,H*.45);
   sg.addColorStop(0,'rgba(88,28,135,'+(.55*wth.sun)+')');sg.addColorStop(.45,'rgba(219,39,119,'+(.38*wth.sun)+')');
-  sg.addColorStop(.48,'rgba(249,115,22,'+(.52*wth.sun)+')');sg.addColorStop(.66,'rgba(251,191,36,'+(.20*wth.sun)+')');sg.addColorStop(1,'rgba(251,191,36,0)');
-  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
-  const sx2=W*.5,sy2=H*.315,sr=Math.min(W,H)*.075;
+  sg.addColorStop(.48,'rgba(249,115,22,'+(.52*wth.sun)+')');sg.addColorStop(.85,'rgba(251,191,36,'+(.14*wth.sun)+')');sg.addColorStop(1,'rgba(251,191,36,0)');
+  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H*.45);/* senja hanya di langit, air tetap biru */
+  const sx2=W*.5,sy2=H*.27,sr=Math.min(W,H)*.055;
   const sgr=ctx.createRadialGradient(sx2,sy2,4,sx2,sy2,sr*3.4);
   sgr.addColorStop(0,'rgba(255,214,120,'+(.95*wth.sun)+')');sgr.addColorStop(.35,'rgba(249,115,22,'+(.55*wth.sun)+')');sgr.addColorStop(1,'rgba(249,115,22,0)');
   ctx.fillStyle=sgr;ctx.beginPath();ctx.arc(sx2,sy2,sr*3.4,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,224,150,'+wth.sun+')';ctx.beginPath();ctx.arc(sx2,sy2,sr,0,7);ctx.fill();
-  for(let i=0;i<34;i++){const ry=H*.36+i*(H*.018),rw=(14+i*4.5)*(0.65+0.35*Math.abs(Math.sin(t*2.2+i*1.9)));
-   ctx.fillStyle='rgba(251,191,36,'+((.34-i*.008)*wth.sun)+')';
-   ctx.beginPath();ctx.ellipse(sx2+Math.sin(t*1.8+i*2.3)*(6+i*.7),ry,rw,2.6,0,0,7);ctx.fill();}}
+  }/* pantulan matahari di air dihilangkan (Rey) */
 
  const qz=new URLSearchParams(location.search).get('qa')==='zoom';
- cam.y=qz?16:40;cam.back=qz?20:47;/* kamera diperjauh ~15% (Rey): back 41->47, tinggi 35->40, kapal tetap terbaca */
+ cam.y=qz?16:54;cam.back=qz?20:64;/* kamera jauh beneran (Rey): area pandang luas, minimap TIDAK ikut mengecil */
  cam.x=player.x-Math.cos(camAng)*cam.back+(shake?(Math.random()-.5)*shake*1.6:0);
  cam.z=player.z-Math.sin(camAng)*cam.back;
  faces=[];
@@ -578,6 +609,20 @@ function drawWorld(t){
   if(V%2)box(tw.x,th+1.1+roofLayers*1.05,tw.z,.16,1.1,.16,'#d9b45c');
   orb(tw.x,th+1.35+roofLayers*1.05,tw.z,.34,'#ff9d2e',true);
   orb(tw.x-1.5,th+.2,tw.z+1.5,.3,'#ffd26e',true);orb(tw.x+1.5,th+.2,tw.z+1.5,.3,'#ffd26e',true);}
+ /* gapura kampung + dermaga kayu tersebar semua kuadran (visual, culling per jarak) */
+ for(const gp of GAPURAS){if((gp[0]-player.x)**2+(gp[1]-player.z)**2>(Q.cull+16)**2)continue;
+  const ca=Math.cos(gp[2]),sa=Math.sin(gp[2]);
+  for(const sgn of[-1,1]){const gx=gp[0]-sa*sgn*2.6,gz=gp[1]+ca*sgn*2.6;
+   box(gx,2.6,gz,1.7,5.2,1.7,'#8a6d4b',-gp[2]);box(gx,5.6,gz,2.1,.8,2.1,'#6f5638',-gp[2]);
+   cone(gx,6.0,gz,1.5,2.0,'#4a2c14',4);orb(gx,3.4,gz,.34,'#ffb020',true);}
+  box(gp[0],6.15,gp[1],.5,.55,6.4,'#7a4e22',-gp[2]);}
+ for(const dm of DERMAGAS){if((dm[0]-player.x)**2+(dm[1]-player.z)**2>(Q.cull+16)**2)continue;
+  const ca=Math.cos(dm[2]),sa=Math.sin(dm[2]);
+  box(dm[0]+ca*4.2,.55,dm[1]+sa*4.2,9.5,.45,2.4,'#8a5a2e',-dm[2]);
+  if(qLevel<2)for(let i=0;i<4;i++){const px=dm[0]+ca*(1.2+i*2.6),pz=dm[1]+sa*(1.2+i*2.6);
+   box(px-sa*1.05,.1,pz+ca*1.05,.4,1.6,.4,'#5b4020');box(px+sa*1.05,.1,pz-ca*1.05,.4,1.6,.4,'#5b4020');}
+  orb(dm[0]+ca*8.6,1.7,dm[1]+sa*8.6,.42,'#ffd26e',true);
+  box(dm[0]+ca*8.6,.9,dm[1]+sa*8.6,.35,1.8,.35,'#5b4020');}
  /* [AI-SLOT-GATE] gerbang candi bentar prosedural */
  const active=gates.find(g=>!g.done);
  gates.forEach((g,i)=>{const isA=g===active,col=g.done?'#2f9e6e':isA?'#b45309':'#475569';
@@ -615,29 +660,31 @@ function drawWorld(t){
   const ex=Math.sin(rot)*1.45,ez=Math.cos(rot)*1.45,px=Math.cos(rot)*.85,pz=-Math.sin(rot)*.85;
   orb(g.x+ex+px,y+.45,g.z+ez+pz,.34,'#ff3b30',true);orb(g.x+ex-px,y+.45,g.z+ez-pz,.34,'#ff3b30',true);
   orb(g.x+ex,y-.9,g.z+ez,.5,'#fbbf24',true);}
- /* lumba-lumba: 3 kelompok loncat melengkung + cipratan, tidak mengganggu gameplay */
- for(let grp=0;grp<3;grp++){
-  const cyc=((t*.14)+grp*.37)%1, /* siklus kelompok */
-        baseAng=grp*2.2+Math.floor(t*.14+grp*.37)*1.7,
-        cx=player.x+Math.cos(baseAng)*(17+grp*4),cz=player.z+Math.sin(baseAng)*(13+grp*3)-6,
-        dirx=Math.cos(baseAng+1.57),dirz=Math.sin(baseAng+1.57);
-  for(let i=0;i<4;i++){
-   const ph=cyc*1.6-i*.13;if(ph<0||ph>1)continue;
-   const along=(ph-.5)*11,arc=Math.sin(ph*Math.PI),
-         dx=cx+dirx*along+(i%2?1.6:-1.6)*dirz,dz=cz+dirz*along-(i%2?1.6:-1.6)*dirx,
-         dy=.2+arc*3.4,p=project(dx,dy,dz);if(!p)continue;
-   const sc=Math.max(5,p.s*1.15),tilt=(0.5-ph)*1.15;
-   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-tilt*(dirx>=0?1:-1));if(dirx<0)ctx.scale(-1,1);
-   ctx.fillStyle='#5b8db8';ctx.beginPath();ctx.ellipse(0,0,sc*1.25,sc*.42,0,0,7);ctx.fill();
-   ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.ellipse(sc*.15,sc*.20,sc*.95,sc*.26,0,0,7);ctx.fill();
-   ctx.fillStyle='#4a7ba6';
-   ctx.beginPath();ctx.moveTo(-sc*1.15,0);ctx.lineTo(-sc*1.75,-sc*.55);ctx.lineTo(-sc*1.55,sc*.08);ctx.lineTo(-sc*1.8,sc*.5);ctx.closePath();ctx.fill(); /* ekor */
-   ctx.beginPath();ctx.moveTo(-sc*.15,-sc*.35);ctx.lineTo(sc*.28,-sc*.95);ctx.lineTo(sc*.48,-sc*.3);ctx.closePath();ctx.fill(); /* sirip punggung */
-   ctx.beginPath();ctx.moveTo(sc*.35,sc*.28);ctx.lineTo(sc*.75,sc*.78);ctx.lineTo(sc*.9,sc*.25);ctx.closePath();ctx.fill(); /* sirip dada */
-   ctx.fillStyle='#17324a';ctx.beginPath();ctx.arc(sc*.92,-sc*.1,Math.max(1.4,sc*.09),0,7);ctx.fill();
-   ctx.restore();
-   if(ph<.16||ph>.84){foamRing(dx,dz,1.5+arc, t+i, i*2.1, .55);
-    for(let k=0;k<5;k++)orb(dx+(k-2)*.55,.5+((k*37)%3)*.35,dz+((k*53)%3-1)*.4,.20,'#e8f7ff',true);}}}
+ /* lumba-lumba alami jarang (Rey): muncul sesekali di lokasi acak jauh, lewat sekali lalu hilang */
+ {if(!dolphinPod&&state==='play'&&t>=dolphinNext){
+   const a=Math.random()*6.283,d=36+Math.random()*16;
+   dolphinPod={x:clamp(player.x+Math.cos(a)*d,-56,56),z:clamp(player.z+Math.sin(a)*d,-56,56),
+    dir:a+1.57+(Math.random()-.5)*.8,start:t,n:3+Math.floor(Math.random()*3)};}
+  if(dolphinPod){const age=t-dolphinPod.start;
+   if(age>7){dolphinPod=null;dolphinNext=t+50+Math.random()*50;}
+   else{const dirx=Math.cos(dolphinPod.dir),dirz=Math.sin(dolphinPod.dir);
+    for(let i=0;i<dolphinPod.n;i++){
+     const ph=(age/7)*1.45-i*.13;if(ph<0||ph>1)continue;
+     const along=(ph-.5)*20,arc=Math.sin(ph*Math.PI),
+           dx=dolphinPod.x+dirx*along+(i%2?1.8:-1.8)*dirz,dz=dolphinPod.z+dirz*along-(i%2?1.8:-1.8)*dirx,
+           dy=.2+arc*3.4,p=project(dx,dy,dz);if(!p)continue;
+     const sc=Math.max(5,p.s*1.15),tilt=(0.5-ph)*1.15;
+     ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-tilt*(dirx>=0?1:-1));if(dirx<0)ctx.scale(-1,1);
+     ctx.fillStyle='#5b8db8';ctx.beginPath();ctx.ellipse(0,0,sc*1.25,sc*.42,0,0,7);ctx.fill();
+     ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.ellipse(sc*.15,sc*.20,sc*.95,sc*.26,0,0,7);ctx.fill();
+     ctx.fillStyle='#4a7ba6';
+     ctx.beginPath();ctx.moveTo(-sc*1.15,0);ctx.lineTo(-sc*1.75,-sc*.55);ctx.lineTo(-sc*1.55,sc*.08);ctx.lineTo(-sc*1.8,sc*.5);ctx.closePath();ctx.fill();
+     ctx.beginPath();ctx.moveTo(-sc*.15,-sc*.35);ctx.lineTo(sc*.28,-sc*.95);ctx.lineTo(sc*.48,-sc*.3);ctx.closePath();ctx.fill();
+     ctx.beginPath();ctx.moveTo(sc*.35,sc*.28);ctx.lineTo(sc*.75,sc*.78);ctx.lineTo(sc*.9,sc*.25);ctx.closePath();ctx.fill();
+     ctx.fillStyle='#17324a';ctx.beginPath();ctx.arc(sc*.92,-sc*.1,Math.max(1.4,sc*.09),0,7);ctx.fill();
+     ctx.restore();
+     if(ph<.16||ph>.84){foamRing(dx,dz,1.5+arc,t+i,i*2.1,.55);
+      for(let k=0;k<5;k++)orb(dx+(k-2)*.55,.5+((k*37)%3)*.35,dz+((k*53)%3-1)*.4,.20,'#e8f7ff',true);}}}}}
  /* [AI-SLOT-HERO] perahu lentera prosedural */
  const blink=invuln>0&&Math.floor(t*14)%2===0;
  /* wake V + buih + pantulan lentera di air (kedua mode) */
@@ -768,7 +815,7 @@ function drawWorld(t){
   ctx.beginPath();ctx.moveTo(-11,24);ctx.lineTo(11,24);ctx.lineTo(0,40);ctx.closePath();ctx.fill();
   ctx.restore();}
  /* minimap: pemain, gerbang aktif, Kala, kunang-kunang */
- if(state==='play'||state==='pause'){const ms=Math.min(118,W*.28),coarse=matchMedia('(pointer:coarse)').matches,mx0=coarse?W-ms-14:18,my0=coarse?118:H-ms-152,sc=ms/(WORLD*2);
+ if(state==='play'||state==='pause'){const ms=Math.min(134,W*.325),coarse=matchMedia('(pointer:coarse)').matches,mx0=coarse?W-ms-14:18,my0=coarse?118:H-ms-152,sc=ms/(WORLD*2);
   ctx.fillStyle='rgba(5,15,35,.72)';ctx.strokeStyle='rgba(255,210,110,.7)';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(mx0,my0,ms,ms,12);ctx.fill();ctx.stroke();
   const dot=(x,z,c,r)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx0+(x+WORLD)*sc,my0+(z+WORLD)*sc,r,0,7);ctx.fill();};
@@ -830,7 +877,7 @@ requestAnimationFrame(frame);
 /* hook QA headless (tidak mengubah gameplay) */
 window.__game3d=()=>({cam,camAng,player,guardians,gates,fireflies,enemies,shots,fireCd,sunkCount,activeGate:gates.find(g=>!g.done),light,invuln,lives,timeLeft,state,score,gatesDone,t:performance.now()/1000});
 window.__step=(dt,ix,iz,boost,draw)=>{joyVec.x=ix;joyVec.y=iz;boostTouch=!!boost;update(dt);if(draw)drawWorld(elapsed);};
-window.__fire=()=>fireCannon();window.__particleCount=()=>particles.length;
+window.__fire=()=>fireCannon();window.__dolphin=()=>({pod:dolphinPod,next:dolphinNext});window.__forceDolphin=(x,z,dir)=>{dolphinPod={x:x??player.x+18,z:z??player.z-14,dir:dir??.6,start:elapsed,n:4};};window.__islands=()=>ISLANDS;window.__particleCount=()=>particles.length;
 window.__game={get state(){return state},get score(){return score},get light(){return light},
  get gatesDone(){return gatesDone},get lives(){return lives},start:startGame,
  teleport:(x,z)=>{player.x=x;player.z=z;},setLight:n=>{light=n;updateHUD();}};
