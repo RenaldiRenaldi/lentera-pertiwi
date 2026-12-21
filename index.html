@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lentera Pertiwi: Penjaga Fajar — Prototipe 3D</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Lentera Pertiwi: Guardian of the Dawn (v2026.12.22-festival2)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#071126;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -66,7 +67,7 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b12}
 <p class="sub" id="menuSub">Your lantern boat sails a miniature moonlit sea of tiny temple islands. Catch <b>5 golden fireflies</b>, deliver their light to <b>3 temple gates</b> before dawn (4 minutes), avoid the <b>Kala statue fire zones</b>, and fight off <b>3 black pirate guard ships</b> chasing you — blast them with your <b>cannon (FIRE)</b>!</p>
 <div class="keys" id="menuKeys"><span class="deskOnly">⌨️ WASD / ←↑↓→ Sail &amp; steer</span><span class="deskOnly">🖱️ Mouse aim + click / hold to fire</span><span class="deskOnly">💣 SPACE / F Fire cannon</span><span class="deskOnly">⚡ SHIFT Boost</span><span class="deskOnly">⏸️ P Pause</span><span class="deskOnly">🔊 M Sound</span><span class="touchOnly">📱 Left joystick to sail</span><span class="touchOnly">💣 FIRE button</span><span class="touchOnly">⚡ BOOST button</span></div>
 <button id="startBtn">▶️ START SAILING</button>
-<p class="note" id="menuNote">Original prototype — the lantern boat, Kala guardians &amp; temple gates are AI 3D assets from Meshy (text-to-3D), optimized with gltf-transform. Other props are procedural code.</p>
+<p class="note" id="buildVersion" style="opacity:.75">Build v2026.12.22-festival2 · Festival music · Big sea 300×300</p><p class="note" id="menuNote">Original prototype — the lantern boat, Kala guardians &amp; temple gates are AI 3D assets from Meshy (text-to-3D), optimized with gltf-transform. Other props are procedural code.</p>
 </div></div>
 
 <div class="panel hidden" id="endPanel"><div class="card"><h1 id="endTitle">🌅 DAWN WINS!</h1><p class="sub" id="endText"></p><button id="againBtn">🔁 PLAY AGAIN</button></div></div>
@@ -115,7 +116,7 @@ window.__setQuality=n=>{qLevel=clamp(n,0,2);applyQuality();return window.__quali
 function resize(){DPR=Math.min(devicePixelRatio||1,Q.dpr);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);gradCache={};}
 addEventListener('resize',()=>{resize();if(typeof updateHUD==='function')updateHUD();});resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist2=(a,b)=>{const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz;};
-const WORLD=115;/* dunia luas 230x230 (Rey): laut dominan, bangunan renggang */
+const BUILD_VERSION='2026.12.22-festival2';const WORLD=150;/* dunia lebih luas 300x300 (Rey maksimalkan): laut dominan, bangunan renggang */
 let camAng=-Math.PI/2;/* sudut kamera chase: mengikuti heading kapal halus, kapal selalu menghadap atas layar */
 /* Cuaca: siklus penuh 3 menit (6 cuaca x 30 dtk), transisi halus 6 dtk.
    clear malam cerah -> sunset senja -> cloudy berawan -> rain hujan -> storm badai petir ringan -> fog kabut. */
@@ -135,7 +136,7 @@ window.__setWeather=id=>{weatherOverride=id;updateHUD();};
 window.__weather=()=>weatherAt(elapsed);
 
 /* ---------- Audio: musik pentatonik + SFX (WebAudio, tanpa file) ---------- */
-let AC=null,muted=false,musicTimer=null,noteIdx=0,masterGain=null,ambienceOn=false;
+let AC=null,muted=false,musicTimer=null,noteIdx=0,masterGain=null,ambienceOn=false,toneCount=0;
 function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
   masterGain=AC.createGain();masterGain.gain.value=muted?0:1;masterGain.connect(AC.destination);startAmbience();}
  if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}}
@@ -155,7 +156,7 @@ function startAmbience(){if(ambienceOn||!AC)return;ambienceOn=true;try{
 function gullCry(){/* camar: dua lengkingan turun, jarang */
  tone(1450+Math.random()*250,.28,'sine',.028,0,-650);
  tone(1320+Math.random()*220,.34,'sine',.022,.34,-580);}
-function tone(f,d=.18,type='sine',v=.16,when=0,slide=0){if(muted)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;
+function tone(f,d=.18,type='sine',v=.16,when=0,slide=0){if(muted)return;toneCount++;try{const a=audio(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;
  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g).connect(masterGain||a.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
@@ -165,7 +166,7 @@ function kendang(deep,vol){/* kendang: thump kulit turun cepat */
 function saron(f,vol){/* saron/gamelan logam: nada + harmonik, decay pendek ritmis */
  tone(f,.55,'sine',vol);tone(f*2.76,.28,'sine',vol*.30);tone(f*5.4,.12,'sine',vol*.12);}
 function suling(f,when){/* suling bambu: melodi melengkung lembut */
- tone(f,.85,'sine',.05,when,14);tone(f*2,.6,'sine',.012,when,20);}
+ tone(f,.85,'sine',.085,when,14);tone(f*2,.6,'sine',.022,when,20);}
 let musicIntensity=0;
 function musicStep(){if(state!=='play'||muted)return;
  /* intensitas naik saat musuh dekat: tempo rasa naik lewat kepadatan + volume */
@@ -174,17 +175,17 @@ function musicStep(){if(state!=='play'||muted)return;
  const seq=[0,2,4,5,7,5,4,2,0,2,4,7,5,4,2,1,0,2,4,5,4,7,5,4,2,4,5,4,2,1,2,0];
  const bar=noteIdx%32,f=SCALE[seq[bar]]*(musicIntensity===2?1.122:1);
  /* kendang pola: dum di 0/8/16/24, tak di sela; makin rapat saat musuh dekat */
- if(bar%8===0)kendang(true,.30);
- if(bar%8===4)kendang(false,.16);
+ if(bar%8===0)kendang(true,.42);if(bar%4===0)tone(65.4,.5,'sine',.30,0,-18);/* bass festival */
+ if(bar%8===4)kendang(false,.24);
  if(musicIntensity>=1&&bar%4===2)kendang(false,.12);
  if(musicIntensity===2&&bar%2===1)kendang(bar%4===1,.10);
  /* saron tiap langkah (ritmis, tidak ngantuk) */
- saron(f,.055+musicIntensity*.018);
- if(bar%2===1)saron(SCALE[seq[(bar+4)%32]]*2,.026);/* balungan atas */
- if(bar%2===0)tone(6200,.05,'square',.006);/* kecek: gemerincing festival */
+ saron(f,.085+musicIntensity*.025);
+ if(bar%2===1)saron(SCALE[seq[(bar+4)%32]]*2,.042);/* balungan atas */
+ if(bar%2===0)tone(6200,.05,'square',.012);/* kecek: gemerincing festival */
  if(bar%16===12){kendang(false,.18);kendang(true,.22);}/* isian kendang meriah */
  /* suling melodi tiap awal frasa */
- if(bar===0||bar===16){const mel=[4,5,7,5,4,2];mel.forEach((n,i)=>suling(SCALE[n]*2,i*.48));}
+ if(bar===0||bar===8||bar===16||bar===24){const mel=[4,5,7,5,4,2,4,5];mel.forEach((n,i)=>suling(SCALE[n]*2,i*.42));}/* suling lead jelas, bukan ambient */
  if(bar===0)tone(130.81,2.6,'sine',.11);/* gong ageng awal siklus */
  if(bar===16)tone(98,2.2,'sine',.08);
  if(Math.random()<.03)gullCry();
@@ -207,14 +208,14 @@ function reset(){
  score=0;light=0;gatesDone=0;lives=3;timeLeft=240;elapsed=0;invuln=0;shake=0;combo=0;comboT=0;
  player.x=0;player.z=66;player.vx=0;player.vz=0;player.ang=-Math.PI/2;camAng=-Math.PI/2;
  gates.forEach(g=>g.done=false);msgT=0;$('msg').style.opacity=0;particles=[];shots=[];fireCd=0;sunkCount=0;enemyShootCd=0;
- enemies=[[-98,-18],[98,-82],[-18,-104]].map((p,i)=>({x:p[0],z:p[1],vx:0,vz:0,ang:Math.PI/2,hp:2,state:'chase',sinkT:0,respawnT:0,shootT:16+i*8,bob:i*2.1}));/* jauh & terpencar, tidak gerombol */
+ enemies=[[-128,-24],[128,-96],[-24,-132]].map((p,i)=>({x:p[0],z:p[1],vx:0,vz:0,ang:Math.PI/2,hp:2,state:'chase',sinkT:0,respawnT:0,shootT:16+i*8,bob:i*2.1}));/* jauh & terpencar, tidak gerombol */
  fireflies=[];for(let i=0;i<44;i++)fireflies.push(spawnFly());
  guardians=[{x:-58,z:-34,baseX:-58,baseZ:-34,ph:0},{x:62,z:-8,baseX:62,baseZ:-8,ph:2.1},{x:20,z:-58,baseX:20,baseZ:-58,ph:4.2}];
- towers=[[-88,18],[88,10],[-92,-64],[92,-70],[-40,-88],[44,-96],[-64,52],[64,56],[-36,100],[40,102],[-100,-30],[100,-34],[-16,-100]].map((p,i)=>({x:p[0],z:p[1],v:i%6,h:[8,11,9.5,12,8.5,10.5,9,10,8,11.5,9.5,8.5,10][i]}));
- trees=[];const islC=[[-42,-18,11],[48,-26,11],[0,-72,12],[-88,18,8],[88,10,8],[-92,-64,9],[92,-70,9],[-84,64,8],[84,68,8],[-44,92,7],[46,94,7],[-64,52,6],[64,56,6],[-100,-30,7],[100,-34,7],[0,104,6],[-40,-88,7],[44,-96,7]];
+ towers=[[-88,18],[88,10],[-92,-64],[92,-70],[-40,-88],[44,-96],[-64,52],[64,56],[-36,100],[40,102],[-100,-30],[100,-34],[-16,-100],[-138,38],[138,50],[0,-138],[-140,-52],[142,-30]].map((p,i)=>({x:p[0],z:p[1],v:i%6,h:[8,11,9.5,12,8.5,10.5,9,10,8,11.5,9.5,8.5,10,11,9,12,8.5,10.5][i]}));
+ trees=[];const islC=[[-42,-18,11],[48,-26,11],[0,-72,12],[-88,18,8],[88,10,8],[-92,-64,9],[92,-70,9],[-84,64,8],[84,68,8],[-44,92,7],[46,94,7],[-64,52,6],[64,56,6],[-100,-30,7],[100,-34,7],[0,104,6],[-40,-88,7],[44,-96,7],[-132,-118,8],[132,-112,8],[-118,130,8],[124,132,8],[0,-138,7]];
  islC.forEach((c,ci)=>{const n=2+(ci%3);for(let i=0;i<n;i++){const a=ci*1.7+i*2.4+.6,r=c[2]*(.52+.13*((i+ci)%3));
   trees.push({x:c[0]+Math.cos(a)*r,z:c[1]+Math.sin(a)*r*.78,s:.75+((ci*7+i*3)%5)/9});}});
- houses=[[-88,18],[88,10],[-92,-64],[92,-70],[-84,64],[84,68],[-44,92],[46,94]].map(p=>({x:p[0],z:p[1]}));
+ houses=[[-88,18],[88,10],[-92,-64],[92,-70],[-84,64],[84,68],[-44,92],[46,94],[-132,-118],[132,-112],[-118,130],[124,132]].map(p=>({x:p[0],z:p[1]}));
  updateHUD();
 }
 function spawnFly(){let x,z,tries=0;
@@ -295,7 +296,7 @@ function togglePause(){if(state==='play'){state='pause';$('pausePanel').classLis
 $('pauseBtn').onclick=()=>{audio();togglePause();};
 $('resumeBtn').onclick=togglePause;
 function startGame(){audio();reset();state='play';$('startPanel').classList.add('hidden');$('endPanel').classList.add('hidden');$('pausePanel').classList.add('hidden');
- if(!musicTimer)musicTimer=setInterval(musicStep,228);/* festival laut: ~132bpm gamelan meriah */}
+ audio();if(musicTimer)clearInterval(musicTimer);musicTimer=setInterval(musicStep,205);musicStep();/* festival laut v2: tempo naik, kendang+bass+suling jelas beda dari ambient lama */}
 $('startBtn').onclick=e=>{e.currentTarget.blur();startGame();};$('againBtn').onclick=e=>{e.currentTarget.blur();startGame();};
 function endGame(win,reason){state=win?'win':'lose';if(win){score+=Math.ceil(timeLeft)*10+lives*250;sfx.win();}else sfx.lose();
  updateHUD();$('endTitle').textContent=win?tr('🌅 FAJAR MENANG!','🌅 DAWN WINS!'):tr('🌑 LENTERA PADAM','🌑 THE LANTERN FADES');
@@ -515,9 +516,13 @@ const ISLANDS=[[-42,-18,8.6,1.3],[48,-26,8.6,4.1],[0,-72,9.2,2.6],[-88,18,6.2,5.
  /* kampung renggang semua area, laut dominan (Rey): jarak antar pulau jauh, jalur air lebar */
  [-84,64,6.2,1.1],[84,68,6.2,3.9],[-44,92,5.6,5.4],[46,94,5.6,.9],[0,104,4.6,2.8],
  [-100,-30,5.2,2.2],[100,-34,5.2,5.8],[-36,100,3.9,3.3],[40,102,3.9,6.1],
- [-102,88,5.4,4.4],[102,92,5.4,1.6],[-16,-100,4.0,3.0],[-34,8,3.8,5.0],[36,22,3.8,2.9]];
-const GAPURAS=[[-84,58,.4],[84,62,-.4],[-44,86,.2],[46,88,-.2],[-88,12,.9],[88,4,-.9],[0,99,0]];
-const DERMAGAS=[[-78,66,.3],[78,70,2.84],[-38,96,1.2],[40,98,1.94],[-82,20,0],[82,12,3.14],[0,108,1.57]];
+ [-102,88,5.4,4.4],[102,92,5.4,1.6],[-16,-100,4.0,3.0],[-34,8,3.8,5.0],[36,22,3.8,2.9],
+ /* pulau luar renggang area 300x300: jauh antar bangunan, laut tetap dominan */
+ [-132,-118,6.4,2.0],[132,-112,6.4,5.0],[-138,38,5.8,3.6],[138,50,5.8,1.2],
+ [-118,130,6.0,4.6],[124,132,6.0,2.8],[0,-138,5.6,5.9],[-74,-130,5.0,1.7],
+ [80,136,5.0,3.1],[-140,-52,5.2,5.5],[142,-30,5.2,2.3],[18,140,4.6,4.0]];
+const GAPURAS=[[-84,58,.4],[84,62,-.4],[-44,86,.2],[46,88,-.2],[-88,12,.9],[88,4,-.9],[0,99,0],[-132,-112,.5],[132,-106,-.5],[-118,124,.3],[124,126,-.3]];
+const DERMAGAS=[[-78,66,.3],[78,70,2.84],[-38,96,1.2],[40,98,1.94],[-82,20,0],[82,12,3.14],[0,108,1.57],[-126,-116,.8],[126,-110,2.4],[-112,128,1.1],[118,130,2.0]];
 function drawIsland(x,z,r,seed,t,stone){
  blob(x,z+2.6,r*1.06,-.34,'rgba(0,10,25,.55)',.34,seed);          /* bayangan lembut miniatur */
  blob(x,z,r*1.14,-.22,'#7dd3fc',.20,seed);                        /* air dangkal */
@@ -920,19 +925,19 @@ requestAnimationFrame(frame);
 /* hook QA headless (tidak mengubah gameplay) */
 window.__game3d=()=>({cam,camAng,player,guardians,gates,fireflies,enemies,shots,fireCd,sunkCount,activeGate:gates.find(g=>!g.done),light,invuln,lives,timeLeft,state,score,gatesDone,t:performance.now()/1000});
 window.__step=(dt,ix,iz,boost,draw)=>{joyVec.x=ix;joyVec.y=iz;boostTouch=!!boost;update(dt);if(draw)drawWorld(elapsed);};
-window.__fire=()=>fireCannon();window.__dolphin=()=>({pod:dolphinPod,next:dolphinNext});window.__forceDolphin=(x,z,dir)=>{dolphinPod={x:x??player.x+18,z:z??player.z-14,dir:dir??.6,start:elapsed,n:4};};window.__islands=()=>ISLANDS;window.__particleCount=()=>particles.length;
+window.__audioState=()=>({version:BUILD_VERSION,ctx:AC?AC.state:'none',muted,timer:!!musicTimer,notes:noteIdx,tones:toneCount,intensity:musicIntensity});window.__fire=()=>fireCannon();window.__dolphin=()=>({pod:dolphinPod,next:dolphinNext});window.__forceDolphin=(x,z,dir)=>{dolphinPod={x:x??player.x+18,z:z??player.z-14,dir:dir??.6,start:elapsed,n:4};};window.__islands=()=>ISLANDS;window.__particleCount=()=>particles.length;
 window.__game={get state(){return state},get score(){return score},get light(){return light},
  get gatesDone(){return gatesDone},get lives(){return lives},start:startGame,
  teleport:(x,z)=>{player.x=x;player.z=z;},setLight:n=>{light=n;updateHUD();}};
 if(['play','zoom'].includes(new URLSearchParams(location.search).get('qa'))){startGame();player.x=0;player.z=23;const qaAng=parseFloat(new URLSearchParams(location.search).get('ang'));if(!isNaN(qaAng)){player.ang=qaAng;camAng=qaAng;}if(new URLSearchParams(location.search).get('qa')==='zoom')player.ang=-.75;light=5;score=750;updateHUD();}
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=2026.12.22-festival2"}}</script>
 <script type="module">
 /* Overlay three.js: render 3 aset GLB Meshy di atas canvas 2D.
    Kamera disamakan dengan project(): pitch .62, focal H*1.18. */
 import * as THREE from 'three';
-import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from './lib/libs/meshopt_decoder.module.js';
+import {GLTFLoader} from './lib/loaders/GLTFLoader.js?v=2026.12.22-festival2';
+import {MeshoptDecoder} from './lib/libs/meshopt_decoder.module.js?v=2026.12.22-festival2';
 try{
  const cv=document.getElementById('gl');
  const coarseGL=matchMedia('(pointer:coarse)').matches;
@@ -947,7 +952,7 @@ try{
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const load=u=>new Promise((res,rej)=>loader.load(u,g=>res(g.scene),undefined,rej));
  const [heroSrc,kalaSrc,gateSrc]=await Promise.all([
-  load('assets-opt/hero-boat.glb'),load('assets-opt/guardian-kala.glb'),load('assets-opt/gate-candi.glb')]);
+  load('assets-opt/hero-boat.glb?v=2026.12.22-festival2'),load('assets-opt/guardian-kala.glb?v=2026.12.22-festival2'),load('assets-opt/gate-candi.glb?v=2026.12.22-festival2')]);
  const prep=(src,scale)=>{const o=src.clone(true);o.scale.setScalar(scale);
   o.traverse(m=>{if(m.isMesh&&m.material){m.material=Array.isArray(m.material)?m.material.map(x=>x.clone()):m.material.clone();}});scene.add(o);return o;};
  const setEmissive=(o,hex,inten)=>o.traverse(m=>{if(!m.isMesh||!m.material)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{if(mt.emissive)mt.emissive.setHex(hex);if(inten!==undefined&&mt.emissiveIntensity!==undefined)mt.emissiveIntensity=inten;});});
