@@ -23,17 +23,36 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b12}
 .hidden{display:none!important}
 #pauseBtn,#muteBtn{position:absolute;bottom:16px;z-index:7;font-size:17px;padding:10px 18px}
 #pauseBtn{right:16px}#muteBtn{right:130px}
-@media(pointer:fine){#fireBtn{display:block;right:16px;bottom:76px;width:92px;height:92px;font-size:16px}}
+.touchOnly{display:none}
+@media(pointer:coarse){.touchOnly{display:inline-block}.deskOnly{display:none}}
+/* ===== Mode komputer (landscape desktop, pointer halus): HUD rapi di tengah atas,
+   tombol layar kecil + transparan (HP tetap besar lewat pointer:coarse di bawah) ===== */
+@media(hover:hover) and (pointer:fine){
+ .hud{left:50%;right:auto;transform:translateX(-50%);width:min(1120px,96vw);top:14px}
+ #objective{top:68px}
+ #msg{bottom:56px}
+ .card{max-width:860px}
+ #joy{display:block;left:26px;bottom:26px;width:104px;height:104px;opacity:.5}
+ #joy:hover{opacity:.85}
+ #joy:before{bottom:8px;font-size:10px}
+ #boostBtn{display:block;right:26px;bottom:26px;width:72px;height:72px;font-size:13px;opacity:.55}
+ #fireBtn{display:block;right:26px;bottom:112px;width:72px;height:72px;font-size:13px;opacity:.6}
+ #boostBtn:hover,#fireBtn:hover{opacity:.95}
+ #pauseBtn{right:18px;bottom:auto;top:118px;font-size:14px;padding:8px 15px;opacity:.85}
+ #muteBtn{right:18px;bottom:auto;top:168px;font-size:14px;padding:8px 15px;opacity:.85}
+ #langBtn{left:auto!important;right:18px;bottom:auto!important;top:218px;font-size:14px!important;padding:8px 15px!important;opacity:.85}
+ #game{cursor:crosshair}
+}
 #joy{position:absolute;left:max(54px,env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:min(170px,44vw);height:min(170px,44vw);border-radius:50%;background:rgba(10,25,55,.42);border:3px solid rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 10px rgba(255,255,255,.06);z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
 #joy:before{content:"MOVE";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;font-weight:900;letter-spacing:1.5px;color:rgba(255,255,255,.82);text-shadow:0 1px 4px #000;pointer-events:none}
-#stick{position:absolute;left:46px;top:46px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd26e 55%,#ff9d2e);border:3px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+#stick{position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd26e 55%,#ff9d2e);border:3px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
 #boostBtn{position:absolute;right:max(54px,env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));width:min(120px,32vw);height:min(120px,32vw);border-radius:50%;z-index:7;display:none;font-size:19px;line-height:1.15;padding:8px;touch-action:none;-webkit-user-select:none;user-select:none}
 #boostBtn.on{transform:translateY(4px) scale(.96);filter:brightness(1.18)}
 #fireBtn{position:absolute;right:max(54px,env(safe-area-inset-right));bottom:calc(244px + env(safe-area-inset-bottom));width:min(120px,32vw);height:min(120px,32vw);border-radius:50%;z-index:7;display:none;font-size:20px;line-height:1.15;padding:8px;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(circle at 35% 30%,#fecaca,#ef4444 55%,#991b1b);color:#fff;text-shadow:0 2px 5px #000;box-shadow:0 6px 0 #450a0a,0 12px 28px #000}
 #fireBtn.cd{filter:grayscale(.75) brightness(.65)}
 #fireBtn:active{transform:translateY(4px) scale(.96)}
 @media(max-width:560px){.hud{gap:5px;left:6px;right:6px}.pill{font-size:11px;padding:5px 7px;border-radius:12px}#objective{top:52px;font-size:12px;max-width:92vw}}
-@media(pointer:coarse){#joy,#boostBtn,#fireBtn{display:block}#pauseBtn{bottom:auto;top:236px;right:16px;font-size:14px;padding:8px 13px}#muteBtn{bottom:auto;top:236px;right:112px;font-size:14px;padding:8px 13px}#langBtn{bottom:auto!important;top:236px;left:16px!important;font-size:14px!important;padding:8px 13px!important}#msg{bottom:392px}}
+@media(pointer:coarse){#gl,#game{filter:none}.pill{backdrop-filter:none}#joy,#boostBtn,#fireBtn{display:block}#pauseBtn{bottom:auto;top:236px;right:16px;font-size:14px;padding:8px 13px}#muteBtn{bottom:auto;top:236px;right:112px;font-size:14px;padding:8px 13px}#langBtn{bottom:auto!important;top:236px;left:16px!important;font-size:14px!important;padding:8px 13px!important}#msg{bottom:392px}}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas><canvas id="gl"></canvas>
 <div class="hud"><div class="pill" id="score">⭐ 0</div><div class="pill" id="light">✨ Light 0/5</div><div class="pill" id="gate">⛩️ Gates 0/3</div><div class="pill" id="time">🌅 3:00</div><div class="pill" id="lives">❤️❤️❤️</div></div>
@@ -45,7 +64,7 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b12}
 <div class="panel" id="startPanel"><div class="card">
 <h1>🏮 LENTERA PERTIWI</h1><div id="subtitle" style="font-size:clamp(18px,3vw,26px);font-weight:800;color:#9fd8ff">Guardian of the Dawn</div>
 <p class="sub" id="menuSub">Your lantern boat sails a miniature moonlit sea of tiny temple islands. Catch <b>5 golden fireflies</b>, deliver their light to <b>3 temple gates</b> before dawn (3 minutes), avoid the <b>Kala statue fire zones</b>, and fight off <b>3 black pirate guard ships</b> chasing you — blast them with your <b>cannon (FIRE)</b>!</p>
-<div class="keys" id="menuKeys"><span>⌨️ WASD / ←↑↓→ Move</span><span>⚡ SHIFT Boost</span><span>⏸️ P Pause</span><span>🔊 M Sound</span><span>💣 SPACE / F Fire</span><span>📱 Touch joystick</span></div>
+<div class="keys" id="menuKeys"><span class="deskOnly">⌨️ WASD / ←↑↓→ Sail &amp; steer</span><span class="deskOnly">🖱️ Mouse aim + click / hold to fire</span><span class="deskOnly">💣 SPACE / F Fire cannon</span><span class="deskOnly">⚡ SHIFT Boost</span><span class="deskOnly">⏸️ P Pause</span><span class="deskOnly">🔊 M Sound</span><span class="touchOnly">📱 Left joystick to sail</span><span class="touchOnly">💣 FIRE button</span><span class="touchOnly">⚡ BOOST button</span></div>
 <button id="startBtn">▶️ START SAILING</button>
 <p class="note" id="menuNote">Original prototype — the lantern boat, Kala guardians &amp; temple gates are AI 3D assets from Meshy (text-to-3D), optimized with gltf-transform. Other props are procedural code.</p>
 </div></div>
@@ -71,9 +90,30 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b12}
    [AI-SLOT-PROPS]    rumah joglo, pohon, menara bambu masih prosedural.
    ============================================================ */
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
-addEventListener('resize',resize);resize();
+let W=0,H=0,DPR=1,gradCache={};
+/* ===== Quality scaling otomatis (HP nge-lag): level 0 tinggi, 1 sedang, 2 rendah.
+   HP (pointer coarse) mulai level 1; turun level bila frame time rata-rata >24ms,
+   naik lagi bila <13ms berkelanjutan (maks level awal). Mengatur DPR canvas,
+   pixelRatio GLB, jumlah riak/bintang/hujan, cap partikel. ===== */
+const IS_COARSE=matchMedia('(pointer:coarse)').matches;
+const QLEVELS=[
+ {dpr:1.5,gl:1.25,ripples:760,ripples2:200,stars:90,rain:170,particles:420,cull:95},
+ {dpr:1.25,gl:1.0,ripples:380,ripples2:100,stars:55,rain:110,particles:240,cull:85},
+ {dpr:1.0,gl:0.85,ripples:200,ripples2:50,stars:32,rain:65,particles:130,cull:74}];
+let qLevel=IS_COARSE?1:0;const qStart=qLevel;let Q=QLEVELS[qLevel];
+let frameEMA=16,frameCount=0,goodStreak=0;
+function applyQuality(){Q=QLEVELS[qLevel];resize();
+ if(window.__setGLQuality)window.__setGLQuality(qLevel);}
+function autoQuality(frameMs){
+ frameEMA=frameEMA*.92+frameMs*.08;frameCount++;
+ if(frameCount<90)return;frameCount=0;
+ if(frameEMA>24&&qLevel<2){qLevel++;goodStreak=0;applyQuality();}
+ else if(frameEMA<13&&qLevel>qStart){if(++goodStreak>=3){qLevel--;goodStreak=0;applyQuality();}}
+ else goodStreak=0;}
+window.__quality=()=>({level:qLevel,emaMs:+frameEMA.toFixed(1),coarse:IS_COARSE,...Q});
+window.__setQuality=n=>{qLevel=clamp(n,0,2);applyQuality();return window.__quality();};
+function resize(){DPR=Math.min(devicePixelRatio||1,Q.dpr);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);gradCache={};}
+addEventListener('resize',()=>{resize();if(typeof updateHUD==='function')updateHUD();});resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist2=(a,b)=>{const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz;};
 const WORLD=62;
 let camAng=-Math.PI/2;/* sudut kamera chase: mengikuti heading kapal halus, kapal selalu menghadap atas layar */
@@ -168,16 +208,31 @@ addEventListener('keydown',e=>{if((e.key===' '||e.key.toLowerCase()==='f')&&stat
 const joy=$('joy'),stick=$('stick');let joyId=null;
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;try{joy.setPointerCapture(joyId);}catch(_){}joyMove(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
-const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};const c=joy.getBoundingClientRect().width/2-39;stick.style.left=c+'px';stick.style.top=c+'px';}};
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};const c=joy.getBoundingClientRect().width/2-stick.offsetWidth/2;stick.style.left=c+'px';stick.style.top=c+'px';}};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-function joyMove(e){const r=joy.getBoundingClientRect(),c=r.width/2,max=r.width/2-34;let dx=e.clientX-(r.left+c),dy=e.clientY-(r.top+c);
- const m=Math.hypot(dx,dy);if(m>max){dx*=max/m;dy*=max/m;}joyVec={x:dx/max,y:dy/max};stick.style.left=(c-39+dx)+'px';stick.style.top=(c-39+dy)+'px';}
+function joyMove(e){const r=joy.getBoundingClientRect(),c=r.width/2,max=r.width/2-stick.offsetWidth/2-4;let dx=e.clientX-(r.left+c),dy=e.clientY-(r.top+c);
+ const m=Math.hypot(dx,dy);if(m>max){dx*=max/m;dy*=max/m;}joyVec={x:dx/max,y:dy/max};stick.style.left=(c-stick.offsetWidth/2+dx)+'px';stick.style.top=(c-stick.offsetHeight/2+dy)+'px';}
 const boostBtn=$('boostBtn'),boostOff=()=>{boostTouch=false;boostBtn.classList.remove('on');};
 boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();boostTouch=true;boostBtn.classList.add('on');});
 boostBtn.addEventListener('pointerup',boostOff);boostBtn.addEventListener('pointercancel',boostOff);boostBtn.addEventListener('pointerleave',boostOff);
 addEventListener('pointerup',boostOff);addEventListener('pointercancel',boostOff);
 const fireBtn=$('fireBtn');
 fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();audio();fireCannon();});
+/* ----- Mouse aim + fire (desktop): bidik titik di air, klik/tahan untuk tembak ke titik itu ----- */
+const mouseAim={x:0,y:0,down:false,seen:false};
+function screenToWorld(sx,sy,wy=2.2){
+ /* invers project(): pitch .62, focal H*1.18, kamera chase camAng */
+ const u=(sx-W/2)/(H*1.18),v=(H*.52-sy)/(H*1.18),pitch=.62,cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const dy=wy-cam.y,den=sp-v*cp;if(Math.abs(den)<.02)return null;
+ const dz=dy*(cp+v*sp)/den,z2=dy*sp+dz*cp;if(z2>=-2)return null;
+ const rgt=u*(-z2),fwd=-dz-cam.back,ca=Math.cos(camAng),sa=Math.sin(camAng);
+ return{x:clamp(player.x+fwd*ca-rgt*sa,-WORLD,WORLD),z:clamp(player.z+fwd*sa+rgt*ca,-WORLD,WORLD)};}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouseAim.x=e.clientX;mouseAim.y=e.clientY;mouseAim.seen=true;}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||state!=='play')return;
+ mouseAim.x=e.clientX;mouseAim.y=e.clientY;mouseAim.seen=true;mouseAim.down=true;audio();
+ const w=screenToWorld(e.clientX,e.clientY);if(w)fireCannon(w.x,w.z);});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouseAim.down=false;});
+addEventListener('blur',()=>{mouseAim.down=false;for(const k in keys)keys[k]=false;});
 function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?tr('🔇 Bisu','🔇 Muted'):tr('🔊 Suara','🔊 Sound');if(!muted)audio();}
 $('muteBtn').onclick=toggleMute;
 function applyLang(){$('langBtn').textContent=LANG==='id'?'🌐 EN':'🌐 ID';
@@ -186,7 +241,7 @@ function applyLang(){$('langBtn').textContent=LANG==='id'?'🌐 EN':'🌐 ID';
  $('againBtn').textContent=tr('🔁 MAIN LAGI','🔁 PLAY AGAIN');$('resumeBtn').textContent=tr('▶️ LANJUT','▶️ RESUME');
  $('subtitle').textContent=tr('Penjaga Fajar','Guardian of the Dawn');
  $('menuSub').innerHTML=tr('Perahu lenteramu berlayar di laut miniatur berpulaukan candi kecil. Tangkap <b>5 kunang-kunang emas</b>, antar cahayanya ke <b>3 gerbang candi</b> sebelum fajar (3 menit), hindari <b>zona api patung Kala</b>, dan lawan <b>3 kapal penjaga bajak laut hitam</b> yang mengejarmu — tembak dengan <b>meriam (FIRE)</b>!','Your lantern boat sails a miniature moonlit sea of tiny temple islands. Catch <b>5 golden fireflies</b>, deliver their light to <b>3 temple gates</b> before dawn (3 minutes), avoid the <b>Kala statue fire zones</b>, and fight off <b>3 black pirate guard ships</b> chasing you — blast them with your <b>cannon (FIRE)</b>!');
- $('menuKeys').innerHTML=tr('<span>⌨️ WASD / ←↑↓→ Bergerak</span><span>⚡ SHIFT Boost</span><span>⏸️ P Jeda</span><span>🔊 M Suara</span><span>💣 SPASI / F Tembak</span><span>📱 Joystick sentuh</span>','<span>⌨️ WASD / ←↑↓→ Move</span><span>⚡ SHIFT Boost</span><span>⏸️ P Pause</span><span>🔊 M Sound</span><span>💣 SPACE / F Fire</span><span>📱 Touch joystick</span>');
+ $('menuKeys').innerHTML=tr('<span class="deskOnly">⌨️ WASD / ←↑↓→ Berlayar &amp; belok</span><span class="deskOnly">🖱️ Bidik mouse + klik / tahan untuk tembak</span><span class="deskOnly">💣 SPASI / F Tembak meriam</span><span class="deskOnly">⚡ SHIFT Boost</span><span class="deskOnly">⏸️ P Jeda</span><span class="deskOnly">🔊 M Suara</span><span class="touchOnly">📱 Joystick kiri untuk berlayar</span><span class="touchOnly">💣 Tombol FIRE</span><span class="touchOnly">⚡ Tombol BOOST</span>','<span class="deskOnly">⌨️ WASD / ←↑↓→ Sail &amp; steer</span><span class="deskOnly">🖱️ Mouse aim + click / hold to fire</span><span class="deskOnly">💣 SPACE / F Fire cannon</span><span class="deskOnly">⚡ SHIFT Boost</span><span class="deskOnly">⏸️ P Pause</span><span class="deskOnly">🔊 M Sound</span><span class="touchOnly">📱 Left joystick to sail</span><span class="touchOnly">💣 FIRE button</span><span class="touchOnly">⚡ BOOST button</span>');
  $('menuNote').textContent=tr('Prototipe orisinal — perahu lentera, penjaga Kala & gerbang candi adalah aset 3D AI dari Meshy (text-to-3D), dioptimalkan gltf-transform. Props lain prosedural dari kode.','Original prototype — the lantern boat, Kala guardians & temple gates are AI 3D assets from Meshy (text-to-3D), optimized with gltf-transform. Other props are procedural code.');
  $('pauseTitle').textContent=tr('⏸️ JEDA','⏸️ PAUSED');
  $('pauseSub').textContent=tr('Lentera menunggu. Tekan P atau tombol di bawah untuk lanjut.','The lantern waits. Press P or the button below to continue.');
@@ -206,16 +261,22 @@ function endGame(win,reason){state=win?'win':'lose';if(win){score+=Math.ceil(tim
  $('endPanel').classList.remove('hidden');}
 
 /* ---------- Meriam + kapal musuh bajak laut hitam ---------- */
-function splashAt(x,z,big){for(let i=0;i<(big?26:14);i++)particles.push({x:x+(Math.random()-.5)*1.6,y:.4,z:z+(Math.random()-.5)*1.6,
- vx:(Math.random()-.5)*5,vy:3.5+Math.random()*5,vz:(Math.random()-.5)*5,life:.65+Math.random()*.4,color:Math.random()<.6?'#e8f7ff':'#7fd0f5'});
+/* object pooling partikel: objek mati dipakai ulang, cap per level kualitas */
+const particlePool=[];
+function spawnP(x,y,z,vx,vy,vz,life,color){if(particles.length>=Q.particles)return;
+ const p=particlePool.pop()||{};p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.life=life;p.color=color;particles.push(p);}
+function splashAt(x,z,big){for(let i=0;i<(big?26:14);i++)spawnP(x+(Math.random()-.5)*1.6,.4,z+(Math.random()-.5)*1.6,
+ (Math.random()-.5)*5,3.5+Math.random()*5,(Math.random()-.5)*5,.65+Math.random()*.4,Math.random()<.6?'#e8f7ff':'#7fd0f5');
  sfx.splash();}
-function fireCannon(){
+function fireCannon(aimX,aimZ){
  if(state!=='play'||fireCd>0)return;fireCd=.75;
- /* auto-aim musuh terdekat dalam 48 unit, selain itu lurus ke depan kapal */
- let tgt=null,bd=48*48;
- for(const e of enemies){if(e.state!=='chase')continue;const d2=dist2(player,e);if(d2<bd){bd=d2;tgt=e;}}
- const tx=tgt?tgt.x+tgt.vx*.55:player.x+Math.cos(player.ang)*30;
- const tz=tgt?tgt.z+tgt.vz*.55:player.z+Math.sin(player.ang)*30;
+ /* bidikan mouse (desktop) menang; tanpa bidikan: auto-aim musuh terdekat 48 unit, selain itu lurus ke depan */
+ let tx,tz;
+ if(aimX!==undefined&&aimX!==null){tx=aimX;tz=aimZ;}
+ else{let tgt=null,bd=48*48;
+  for(const e of enemies){if(e.state!=='chase')continue;const d2=dist2(player,e);if(d2<bd){bd=d2;tgt=e;}}
+  tx=tgt?tgt.x+tgt.vx*.55:player.x+Math.cos(player.ang)*30;
+  tz=tgt?tgt.z+tgt.vz*.55:player.z+Math.sin(player.ang)*30;}
  const dx=tx-player.x,dz=tz-player.z,dist=Math.hypot(dx,dz)||1,T=clamp(dist/34,.45,1.15);
  shots.push({x:player.x+Math.cos(player.ang)*3.4,y:player.y+2.4,z:player.z+Math.sin(player.ang)*3.4,
   vx:dx/T,vy:(2.2-(player.y+2.4))/T+11*T,vz:dz/T,from:'player',t:0});
@@ -225,7 +286,7 @@ function fireCannon(){
 function updateFireBtn(){const b=document.getElementById('fireBtn');if(b)b.classList.toggle('cd',fireCd>0);}
 
 /* ---------- Update ---------- */
-function burst(x,y,z,color,n=16){for(let i=0;i<n;i++)particles.push({x,y,z,vx:(Math.random()-.5)*9,vy:Math.random()*7,vz:(Math.random()-.5)*9,life:.8+Math.random()*.5,color});}
+function burst(x,y,z,color,n=16){for(let i=0;i<n;i++)spawnP(x,y,z,(Math.random()-.5)*9,Math.random()*7,(Math.random()-.5)*9,.8+Math.random()*.5,color);}
 function update(dt){
  elapsed+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}
  if(state!=='play')return;
@@ -249,7 +310,7 @@ function update(dt){
   while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;player.ang+=d*Math.min(1,dt*3.4);}
  {let d=player.ang-camAng;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;camAng+=d*Math.min(1,dt*2.8);}
  player.bob+=dt*(2+sp*.35);player.y=2.2+Math.sin(player.bob)*.28*weatherAt(elapsed).ripple;
- if(boost>1&&sp>8&&Math.random()<.6)particles.push({x:player.x-Math.cos(player.ang)*2,y:player.y,z:player.z-Math.sin(player.ang)*2,vx:-player.vx*.25,vy:-1,vz:-player.vz*.25,life:.5,color:'#ffd26e'});
+ if(boost>1&&sp>8&&Math.random()<.6)spawnP(player.x-Math.cos(player.ang)*2,player.y,player.z-Math.sin(player.ang)*2,-player.vx*.25,-1,-player.vz*.25,.5,'#ffd26e');
  /* menara bambu: tabrakan lunak (dorong keluar) */
  for(const t of towers){const d2=dist2(player,t);if(d2<7.3){const d=Math.sqrt(d2)||.01,nx=(player.x-t.x)/d,nz=(player.z-t.z)/d;
   player.x=t.x+nx*2.7;player.z=t.z+nz*2.7;if(Math.abs(player.vx*nx+player.vz*nz)>4)sfx.bump();
@@ -280,14 +341,15 @@ function update(dt){
     Siklus 6 dtk: 0-3.4 tenang, 3.4-4.4 peringatan (zona menyala), 4.4-6 semburan api. */
  for(const g of guardians){g.ph+=dt;g.x=g.baseX;g.z=g.baseZ;
   const cyc=g.ph%6,bursting=cyc>4.4,d2=dist2(player,g);
-  if(bursting&&Math.random()<.7)particles.push({x:g.x+(Math.random()-.5)*3,y:5.5,z:g.z+(Math.random()-.5)*3,
-   vx:(Math.random()-.5)*7,vy:2+Math.random()*4,vz:(Math.random()-.5)*7,life:.7,color:Math.random()<.5?'#ff6b35':'#ffb020'});
+  if(bursting&&Math.random()<.7)spawnP(g.x+(Math.random()-.5)*3,5.5,g.z+(Math.random()-.5)*3,
+   (Math.random()-.5)*7,2+Math.random()*4,(Math.random()-.5)*7,.7,Math.random()<.5?'#ff6b35':'#ffb020');
   if(bursting&&d2<56&&invuln<=0){lives--;invuln=1.8;shake=1;sfx.hurt();burst(player.x,player.y+1,player.z,'#ff6b6b',24);
    const d=Math.sqrt(d2)||1;player.vx=(player.x-g.x)/d*20;player.vz=(player.z-g.z)/d*20;
    showMsg(lives>0?'🔥 '+tr('Semburan api Kala! Nyawa','Kala statue fire! Lives')+' '+lives:'🔥 '+tr('Api Kala memadamkan lentera!','Kala fire snuffed out your lantern!'));
    if(lives<=0){updateHUD();endGame(false,tr('Semburan api patung Kala memadamkan lenteramu.','The Kala statue fire snuffed out your lantern.'));return;}}}
   /* 3 kapal musuh bajak laut hitam: kejar pemain, jaga jarak tembak, tembak jarang */
  fireCd=Math.max(0,fireCd-dt);enemyShootCd=Math.max(0,enemyShootCd-dt);if(fireCd===0)updateFireBtn();
+ if(mouseAim.down&&fireCd<=0){const w=screenToWorld(mouseAim.x,mouseAim.y);if(w)fireCannon(w.x,w.z);}
  for(const e of enemies){
   if(e.state==='sinking'){e.sinkT+=dt;if(Math.random()<.5)splashAt(e.x,e.z,false);
    if(e.sinkT>2.6){e.state='gone';e.respawnT=8;}continue;}
@@ -318,7 +380,7 @@ function update(dt){
    sfx.cannon();burst(e.x+Math.cos(e.ang)*3.8,4.6,e.z+Math.sin(e.ang)*3.8,'#ffb020',8);}}
  /* peluru meriam melengkung */
  for(const sh of shots){sh.t+=dt;sh.vy-=22*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.z+=sh.vz*dt;
-  if(Math.random()<.8)particles.push({x:sh.x,y:sh.y,z:sh.z,vx:0,vy:.6,vz:0,life:.32,color:'#cbd5e1'});
+  if(Math.random()<.8)spawnP(sh.x,sh.y,sh.z,0,.6,0,.32,'#cbd5e1');
   if(sh.from==='player'){
    for(const e of enemies){if(e.state!=='chase'||sh.dead)continue;
     if(dist2(sh,e)<11&&sh.y<5.2){sh.dead=true;e.hp--;sfx.boom();shake=Math.max(shake,.6);
@@ -334,13 +396,13 @@ function update(dt){
     if(lives<=0){endGame(false,tr('Kapal bajak laut hitam menenggelamkan lenteramu.','The black pirate ships sank your lantern boat.'));return;}}}
   if(!sh.dead&&sh.y<=0){sh.dead=true;splashAt(sh.x,sh.z,false);}}
  shots=shots.filter(sh=>!sh.dead&&sh.t<4);
- for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=9*dt;}
- particles=particles.filter(p=>p.life>0);
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=9*dt;
+  if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();if(particlePool.length<512)particlePool.push(p);}}
  hudT-=dt;if(hudT<=0){hudT=.12;updateHUD();}
 }
 
 /* ---------- Renderer 3D ---------- */
-let cam={x:0,y:35,z:76,back:41},faces=[];
+let cam={x:0,y:40,z:82,back:47},faces=[];
 function project(x,y,z){
  /* kamera chase: putar dunia relatif heading kapal -> kapal selalu menghadap atas layar */
  const rx=x-player.x,rz=z-player.z,ca=Math.cos(camAng),sa=Math.sin(camAng);
@@ -361,7 +423,7 @@ function box(cx,cy,cz,w,h,d,color,rot=0){
  const c=Math.cos(rot),s=Math.sin(rot),hw=w/2,hh=h/2,hd=d/2;
  const V=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
   .map(v=>[cx+v[0]*c-v[2]*s,cy+v[1],cz+v[0]*s+v[2]*c]);
- const F=[[0,1,2,3,.55],[4,7,6,5,1.12],[0,4,5,1,.72],[2,6,7,3,.95],[1,5,6,2,.82],[3,7,4,0,.62]];
+ const F=[[4,7,6,5,1.12],[0,4,5,1,.72],[2,6,7,3,.95],[1,5,6,2,.82],[3,7,4,0,.62]];
  for(const f of F)poly([V[f[0]],V[f[1]],V[f[2]],V[f[3]]],shade(color,f[4]));
 }
 function cone(cx,cy,cz,r,h,color,seg=7){const top=[cx,cy+h,cz];
@@ -377,7 +439,7 @@ function blobPts(cx,cz,r,seed,squash=.78){const pts=[];for(let i=0;i<18;i++){con
 function blob(cx,cz,r,y,color,alpha,seed,squash=.78){const pts=blobPts(cx,cz,r,seed,squash).map(q=>[q[0],y,q[2]]);poly(pts,color,alpha,false);}
 function foamRing(cx,cz,r,t,seed,alpha=.5){
  const ph=(t*.45+seed)%1,rr=r*(1.02+ph*.16),a=alpha*(1-ph)+.12;
- for(let i=0;i<26;i++){const a1=i/26*6.283,a2=(i+1.04)/26*6.283,wob=1+.05*Math.sin(seed+a1*3);
+ const seg=qLevel===2?12:(qLevel===1?16:26);for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1.04)/seg*6.283,wob=1+.05*Math.sin(seed+a1*3);
   poly([[cx+Math.cos(a1)*rr*wob,-.14,cz+Math.sin(a1)*rr*wob*.78],
         [cx+Math.cos(a2)*rr*wob,-.14,cz+Math.sin(a2)*rr*wob*.78],
         [cx+Math.cos(a2)*(rr+.34)*wob,-.14,cz+Math.sin(a2)*(rr+.34)*wob*.78],
@@ -394,18 +456,24 @@ function drawIsland(x,z,r,seed,t,stone){
  blob(x,z,r*.94,.22,'#8a7a5c',1,seed+.7);                         /* batu tepi */
  blob(x,z,r*.86,.5,stone?'#57534e':'#1e7a46',1,seed+1.3);          /* rumput / batu patung */
  blob(x-r*.12,z-r*.1,r*.58,.72,stone?'#78716c':'#2fae5f',1,seed+2.1);
- for(let i=0;i<6;i++){const a=seed*1.7+i*1.13,rr=r*(.18+.5*((i*31)%4)/3);
+ for(let i=0;i<(qLevel===2?2:(qLevel===1?3:6));i++){const a=seed*1.7+i*1.13,rr=r*(.18+.5*((i*31)%4)/3);
   blob(x+Math.cos(a)*rr,z+Math.sin(a)*rr*.72,r*(.2+.07*(i%3)),.8+i*.02,
    stone?['#6b6660','#4c4742','#847c72'][i%3]:['#27a35c','#1c7a44','#3fbf72','#8a6d3b'][i%4],.55,seed+i*2.7);}
  if(!stone)blob(x+r*.15,z+r*.28,r*.3,.84,'#a98a52',.5,seed+5.1);
- foamRing(x,z,r*1.08,t,seed,.34);foamRing(x,z,r*1.08,t+1.1,seed+2,.20);
+ foamRing(x,z,r*1.08,t,seed,.34);if(qLevel===0)foamRing(x,z,r*1.08,t+1.1,seed+2,.20);
  /* batu + rumpun rumput detail */
- for(let i=0;i<6;i++){const a=seed+i*1.13,rr=r*(.68+.2*((i*37)%3)/2),bx=x+Math.cos(a)*rr,bz=z+Math.sin(a)*rr*.78;
+ for(let i=0;i<(qLevel===2?2:(qLevel===1?3:6));i++){const a=seed+i*1.13,rr=r*(.68+.2*((i*37)%3)/2),bx=x+Math.cos(a)*rr,bz=z+Math.sin(a)*rr*.78;
   cone(bx,.45,bz,.55+((i*13)%3)*.22,.8+((i*7)%3)*.35,i%2?'#6b7280':'#57534e',6);}
- for(let i=0;i<9;i++){const a=seed*2+i*.83,rr=r*(.25+.5*((i*29)%4)/3),gx=x+Math.cos(a)*rr,gz=z+Math.sin(a)*rr*.78;
+ for(let i=0;i<(qLevel===2?2:(qLevel===1?4:9));i++){const a=seed*2+i*.83,rr=r*(.25+.5*((i*29)%4)/3),gx=x+Math.cos(a)*rr,gz=z+Math.sin(a)*rr*.78;
   cone(gx,.7,gz,.34,1.15,i%2?'#34d399':'#16a34a',5);}
 }
 
+/* sprite glow di-cache per warna (dulu createRadialGradient tiap orb tiap frame) */
+const glowCache={};
+function glowSprite(color){let c=glowCache[color];if(c)return c;
+ c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(32,32,1,32,32,32);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(255,210,110,0)');
+ g.fillStyle=gr;g.fillRect(0,0,64,64);glowCache[color]=c;return c;}
 function drawWorld(t){
  const wth=weatherAt(t);
  /* langit fajar perlahan: makin terang saat waktu habis */
@@ -414,7 +482,7 @@ function drawWorld(t){
  gr.addColorStop(0,dawn>.7?'#3a4a8a':'#071126');gr.addColorStop(.55,dawn>.7?'#b45a6e':'#12305e');gr.addColorStop(.42,'#0d4a73');gr.addColorStop(1,'#082f52');
  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='rgba(255,255,255,.85)';
- for(let i=0;i<90;i++){const sx=((i*137.5-camAng*160)%W+W)%W,sy=(i*89.3)%(H*.42);ctx.globalAlpha=(.25+.6*Math.abs(Math.sin(t*1.3+i)))*wth.star;ctx.fillRect(sx,sy,2,2);}
+ for(let i=0;i<Q.stars;i++){const sx=((i*137.5-camAng*160)%W+W)%W,sy=(i*89.3)%(H*.42);ctx.globalAlpha=(.25+.6*Math.abs(Math.sin(t*1.3+i)))*wth.star;ctx.fillRect(sx,sy,2,2);}
  ctx.globalAlpha=1;
  const mx=W*.82,my=H*.14;const mg=ctx.createRadialGradient(mx,my,4,mx,my,70);
  mg.addColorStop(0,'rgba(255,244,200,'+(.95*(1-wth.cloud*.75))+')');mg.addColorStop(.35,'rgba(255,230,160,'+(.55*(1-wth.cloud*.75))+')');mg.addColorStop(1,'rgba(255,230,160,0)');
@@ -448,7 +516,7 @@ function drawWorld(t){
    ctx.beginPath();ctx.ellipse(sx2+Math.sin(t*1.8+i*2.3)*(6+i*.7),ry,rw,2.6,0,0,7);ctx.fill();}}
 
  const qz=new URLSearchParams(location.search).get('qa')==='zoom';
- cam.y=qz?16:35;cam.back=qz?20:41;
+ cam.y=qz?16:40;cam.back=qz?20:47;/* kamera diperjauh ~15% (Rey): back 41->47, tinggi 35->40, kapal tetap terbaca */
  cam.x=player.x-Math.cos(camAng)*cam.back+(shake?(Math.random()-.5)*shake*1.6:0);
  cam.z=player.z-Math.sin(camAng)*cam.back;
  faces=[];
@@ -457,9 +525,9 @@ function drawWorld(t){
  for(let i=0;i<26;i++){const z=-95+i*6.2,x=34+Math.sin(i*1.7)*7+((i*37)%9)-4;
   blob(x,z,3.2+((i*13)%4),-.34,i%3?'#ffe9a8':'#cfeeff',.07+.05*Math.abs(Math.sin(t*1.6+i)),i*1.3,.32);}
  /* RIAK GELOMBANG JELAS SELURUH lautan: 340 chevron ombak beranimasi kontras tinggi */
- for(let i=0;i<760;i++){
+ for(let i=0;i<Q.ripples;i++){
   const h1=Math.abs(Math.sin(i*127.1)*43758.5453)%1,h2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
-  const gx=-126+h1*252,gz=-122+h2*204;if((gx-player.x)**2+(gz-player.z)**2>9025)continue;
+  const gx=-126+h1*252,gz=-122+h2*204;if((gx-player.x)**2+(gz-player.z)**2>Q.cull*Q.cull)continue;
   const x=gx+Math.sin(t*(.9*wth.ripple)+i*1.31)*1.1*wth.ripple, z=gz+Math.cos(t*.7+i)*.35;
   const len=1.25+((i*17)%5)*.48, amp=.20+((i*11)%3)*.10;
   const tw=(.26+.38*Math.abs(Math.sin(t*2.1+i*1.73)))*Math.min(1.6,wth.ripple);
@@ -467,44 +535,44 @@ function drawWorld(t){
   poly([[x-len,-.3,z+amp],[x,-.3,z-amp],[x,-.3,z-amp+.3],[x-len,-.3,z+amp+.3]],col,tw,false);
   poly([[x,-.3,z-amp],[x+len,-.3,z+amp],[x+len,-.3,z+amp+.3],[x,-.3,z-amp+.3]],col,tw*.92,false);
   if(i%4===0)poly([[x-len*.45,-.29,z+1.15],[x+len*.45,-.29,z+1.15],[x+len*.45,-.29,z+1.38],[x-len*.45,-.29,z+1.38]],'#e8f7ff',tw*.55,false);}
- for(let i=0;i<200;i++){const h1=Math.abs(Math.sin(i*271.3)*24634.63)%1,h2=Math.abs(Math.sin(i*157.9)*9876.54)%1;
-  const x=-126+h1*252+Math.sin(t+i*1.9)*.8,z=-122+h2*204,len=1.5+((i*13)%4)*.55,amp=.24;if((x-player.x)**2+(z-player.z)**2>7225)continue;
+ for(let i=0;i<Q.ripples2;i++){const h1=Math.abs(Math.sin(i*271.3)*24634.63)%1,h2=Math.abs(Math.sin(i*157.9)*9876.54)%1;
+  const x=-126+h1*252+Math.sin(t+i*1.9)*.8,z=-122+h2*204,len=1.5+((i*13)%4)*.55,amp=.24;if((x-player.x)**2+(z-player.z)**2>(Q.cull-10)*(Q.cull-10))continue;
   const tw=.30+.36*Math.abs(Math.sin(t*2.3+i*2.11)),col=i%6?'#bfe9ff':'#ffe9a8';
   poly([[x-len,-.3,z+amp],[x,-.3,z-amp],[x,-.3,z-amp+.3],[x-len,-.3,z+amp+.3]],col,tw,false);
   poly([[x,-.3,z-amp],[x+len,-.3,z+amp],[x+len,-.3,z+amp+.3],[x,-.3,z-amp+.3]],col,tw*.92,false);}
  for(let i=0;i<22;i++){const z=-105+i*8.6+Math.sin(t*.8+i*2.2)*1.4,x=-95+((i*67)%150),len=13+((i*19)%4)*4;
   poly([[x,-.31,z],[x+len,-.31,z+1.1],[x+len,-.31,z+1.45],[x,-.31,z+.35]],'#dff6ff',.13+.1*Math.abs(Math.sin(t*1.4+i)),false);}
  /* pulau-pulau kecil organik */
- for(const isl of ISLANDS)drawIsland(isl[0],isl[1],isl[2],isl[3],t,isl[4]);
+ for(const isl of ISLANDS){if((isl[0]-player.x)**2+(isl[1]-player.z)**2>(Q.cull+24)**2)continue;drawIsland(isl[0],isl[1],isl[2],isl[3],t,isl[4]);}
  /* [AI-SLOT-PROPS] rumah joglo prosedural */
- for(const hs of houses){box(hs.x,2.4,hs.z,8,3.6,6.4,'#9a6a35');box(hs.x,4.35,hs.z,8.8,.5,7.2,'#6b4423');
+ for(const hs of houses){if((hs.x-player.x)**2+(hs.z-player.z)**2>(Q.cull+16)**2)continue;box(hs.x,2.4,hs.z,8,3.6,6.4,'#9a6a35');box(hs.x,4.35,hs.z,8.8,.5,7.2,'#6b4423');
   cone(hs.x,4.6,hs.z,6.8,3.4,'#4a2c14',4);cone(hs.x,7.2,hs.z,3.4,2,'#5b3418',4);
   box(hs.x,1.9,hs.z+3.25,1.7,2.6,.25,'#3f2a16');
   box(hs.x-2.6,2.7,hs.z+3.25,1.3,1.3,.25,'#ffd26e');box(hs.x+2.6,2.7,hs.z+3.25,1.3,1.3,.25,'#ffd26e');
   for(const px of[-3.6,3.6])box(hs.x+px,1.4,hs.z+3.1,.45,2.8,.45,'#5b4020');
   orb(hs.x+4.6,3.4,hs.z+3.4,.5,'#ffb020',true);orb(hs.x-4.6,3.4,hs.z+3.4,.5,'#ffb020',true);}
  /* pohon + rumpun padi */
- for(const tr of trees){box(tr.x,1.9*tr.s,tr.z,.65,3.4*tr.s,.65,'#5b4020');
+ for(const tr of trees){if((tr.x-player.x)**2+(tr.z-player.z)**2>(Q.cull+16)**2)continue;box(tr.x,1.9*tr.s,tr.z,.65,3.4*tr.s,.65,'#5b4020');
   cone(tr.x,2.6*tr.s,tr.z,2.7*tr.s,3.4*tr.s,'#14532d',8);
   cone(tr.x,4.2*tr.s,tr.z,2.1*tr.s,3.2*tr.s,'#15803d',8);
   cone(tr.x,5.7*tr.s,tr.z,1.4*tr.s,2.7*tr.s,'#22c55e',8);
   orb(tr.x+.8*tr.s,4.6*tr.s,tr.z+.8*tr.s,.28,'#ffd26e',true);}
  /* [AI-SLOT-PROPS] menara bambu */
- for(const tw of towers){const th=tw.h*.6,V=tw.v||0;
+ for(const tw of towers){if((tw.x-player.x)**2+(tw.z-player.z)**2>(Q.cull+16)**2)continue;const th=tw.h*.6,V=tw.v||0;
   const roofCols=['#4a2f1a','#6b3410','#3d2b1f','#7a4a1e','#503018','#5d3a1e'];
   const roofR=[2.55,2.1,2.9,2.3,2.7,2.0][V],roofLayers=1+(V%3),platN=2+(V%2);
   /* tiang bambu asli: kuning-cokelat bergantian + ruas gelap tiap segmen */
   for(const px of[-.85,.85])for(const pz of[-.85,.85]){
    box(tw.x+px,th/2+.6,tw.z+pz,.36,th,.36,(px*pz>0)?'#c9a44a':'#b3862f');
-   for(let i=1;i<=4;i++)box(tw.x+px,th*i/5+.6,tw.z+pz,.44,.16,.44,'#7c5a1e');}
+   for(let i=1;i<=(qLevel===2?0:(qLevel===1?2:4));i++)box(tw.x+px,th*i/5+.6,tw.z+pz,.44,.16,.44,'#7c5a1e');}
   /* platform kayu cokelat + papan bergantian + ikatan tali */
   for(let i=1;i<=platN;i++){box(tw.x,th*i/(platN+1)+.6,tw.z,2.3,.26,2.3,i%2?'#8a5a2e':'#6f4520');
-   for(const px of[-.85,.85])for(const pz of[-.85,.85])box(tw.x+px,th*i/(platN+1)+.6,tw.z+pz,.5,.34,.5,'#d6c08a');}
+   if(qLevel===0)for(const px of[-.85,.85])for(const pz of[-.85,.85])box(tw.x+px,th*i/(platN+1)+.6,tw.z+pz,.5,.34,.5,'#d6c08a');}
   beam([tw.x-1,.8,tw.z+1],[tw.x+1,th*.62,tw.z+1],.13,'#a67c2e');
   beam([tw.x+1,.8,tw.z+1],[tw.x-1,th*.62,tw.z+1],.13,'#96702a');
   beam([tw.x-1,.8,tw.z-1],[tw.x+1,th*.62,tw.z-1],.13,'#a67c2e');
   /* tangga bambu + atap ijuk cokelat tua dua lapis */
-  for(let i=0;i<5;i++)box(tw.x,th*(i+1)/6+.3,tw.z+1.25,1.15,.14,.3,'#d9b45c');
+  for(let i=0;i<(qLevel===0?5:3);i++)box(tw.x,th*(i+1)/6+.3,tw.z+1.25,1.15,.14,.3,'#d9b45c');
   box(tw.x,th+.9,tw.z,2.9,.45,2.9,'#7a4e22');
   for(let L=0;L<roofLayers;L++)cone(tw.x,th+1.1+L*1.05,tw.z,roofR*(1-L*.3),1.5,roofCols[(V+L)%6],7);
   if(V%2)box(tw.x,th+1.1+roofLayers*1.05,tw.z,.16,1.1,.16,'#d9b45c');
@@ -668,11 +736,11 @@ function drawWorld(t){
   blob(sh.x,sh.z,.9,-.1,'#020c1c',.35,1.1);}
  for(const p of particles)orb(p.x,p.y,p.z,.3,p.color,true);
 
+ window.__faceCount=()=>faces.length;
  faces.sort((a,b)=>b.z-a.z);
  for(const f of faces){
-  if(f.orb){if(f.glow){const g=ctx.createRadialGradient(f.p.x,f.p.y,1,f.p.x,f.p.y,f.r*3.2);
-    g.addColorStop(0,f.color);g.addColorStop(1,'rgba(255,210,110,0)');ctx.globalAlpha=.55;ctx.fillStyle=g;
-    ctx.beginPath();ctx.arc(f.p.x,f.p.y,f.r*3.2,0,7);ctx.fill();ctx.globalAlpha=1;}
+  if(f.orb){if(f.glow&&qLevel<2){const spr=glowSprite(f.color),rr=f.r*3.2;
+    ctx.globalAlpha=.55;ctx.drawImage(spr,f.p.x-rr,f.p.y-rr,rr*2,rr*2);ctx.globalAlpha=1;}
    ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(f.p.x,f.p.y,f.r,0,7);ctx.fill();continue;}
   ctx.globalAlpha=f.alpha;ctx.fillStyle=f.color;ctx.beginPath();
   f.pr.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();
@@ -700,7 +768,7 @@ function drawWorld(t){
   ctx.beginPath();ctx.moveTo(-11,24);ctx.lineTo(11,24);ctx.lineTo(0,40);ctx.closePath();ctx.fill();
   ctx.restore();}
  /* minimap: pemain, gerbang aktif, Kala, kunang-kunang */
- if(state==='play'||state==='pause'){const ms=Math.min(118,W*.28),coarse=matchMedia('(pointer:coarse)').matches,mx0=coarse?W-ms-14:14,my0=coarse?118:H-ms-72,sc=ms/(WORLD*2);
+ if(state==='play'||state==='pause'){const ms=Math.min(118,W*.28),coarse=matchMedia('(pointer:coarse)').matches,mx0=coarse?W-ms-14:18,my0=coarse?118:H-ms-152,sc=ms/(WORLD*2);
   ctx.fillStyle='rgba(5,15,35,.72)';ctx.strokeStyle='rgba(255,210,110,.7)';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(mx0,my0,ms,ms,12);ctx.fill();ctx.stroke();
   const dot=(x,z,c,r)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx0+(x+WORLD)*sc,my0+(z+WORLD)*sc,r,0,7);ctx.fill();};
@@ -727,7 +795,7 @@ function drawWorld(t){
  /* cuaca: gelap, hujan, petir, kabut (screen-space, di atas dunia) */
  if(wth.dark>0){ctx.fillStyle='rgba(4,8,24,'+wth.dark+')';ctx.fillRect(0,0,W,H);}
  if(wth.rain>0){ctx.strokeStyle='rgba(191,233,255,.55)';ctx.lineWidth=1.6;ctx.beginPath();
-  const n=Math.floor(170*wth.rain),slant=6+wth.wind*4;
+  const n=Math.floor(Q.rain*wth.rain),slant=6+wth.wind*4;
   for(let i=0;i<n;i++){const rx=((i*137.5+t*(260+wth.wind*60))%(W+80))-40,ry=((i*89.3+t*620)%(H+40))-20;
    ctx.moveTo(rx,ry);ctx.lineTo(rx-slant,ry+16);}ctx.stroke();}
  if(wth.id==='storm'){const ph=t%7;if(ph<.12||(ph>.22&&ph<.30)){ctx.fillStyle='rgba(220,235,255,'+(ph<.12?.34:.22)+')';ctx.fillRect(0,0,W,H);
@@ -745,15 +813,24 @@ function drawWorld(t){
  ts.addColorStop(0,'rgba(4,10,30,.55)');ts.addColorStop(.22,'rgba(4,10,30,0)');
  ts.addColorStop(.78,'rgba(4,10,30,0)');ts.addColorStop(1,'rgba(4,10,30,.5)');
  ctx.fillStyle=ts;ctx.fillRect(0,0,W,H);
+ /* crosshair bidikan mouse (desktop): lingkaran di titik air yang dibidik + garis putus dari kapal */
+ if(state==='play'&&mouseAim.seen&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const w=screenToWorld(mouseAim.x,mouseAim.y),p=w?project(w.x,1.2,w.z):null,pp=project(player.x,3.4,player.z);
+  if(p&&pp){ctx.save();ctx.strokeStyle=fireCd>0?'rgba(255,150,150,.75)':'rgba(255,210,110,.95)';ctx.lineWidth=2;
+   ctx.setLineDash([6,7]);ctx.beginPath();ctx.moveTo(pp.x,pp.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.ellipse(p.x,p.y,17,8,0,0,7);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(p.x-24,p.y);ctx.lineTo(p.x-9,p.y);ctx.moveTo(p.x+9,p.y);ctx.lineTo(p.x+24,p.y);
+   ctx.moveTo(p.x,p.y-13);ctx.lineTo(p.x,p.y-5);ctx.moveTo(p.x,p.y+5);ctx.lineTo(p.x,p.y+13);ctx.stroke();
+   ctx.fillStyle='#ffd26e';ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,7);ctx.fill();ctx.restore();}}
 }
 reset();
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawWorld(elapsed);requestAnimationFrame(frame);}
+function frame(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(state==='play')autoQuality(raw);update(dt);drawWorld(elapsed);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 /* hook QA headless (tidak mengubah gameplay) */
 window.__game3d=()=>({cam,camAng,player,guardians,gates,fireflies,enemies,shots,fireCd,sunkCount,activeGate:gates.find(g=>!g.done),light,invuln,lives,timeLeft,state,score,gatesDone,t:performance.now()/1000});
 window.__step=(dt,ix,iz,boost,draw)=>{joyVec.x=ix;joyVec.y=iz;boostTouch=!!boost;update(dt);if(draw)drawWorld(elapsed);};
-window.__fire=()=>fireCannon();
+window.__fire=()=>fireCannon();window.__particleCount=()=>particles.length;
 window.__game={get state(){return state},get score(){return score},get light(){return light},
  get gatesDone(){return gatesDone},get lives(){return lives},start:startGame,
  teleport:(x,z)=>{player.x=x;player.z=z;},setLight:n=>{light=n;updateHUD();}};
@@ -768,8 +845,10 @@ import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from './lib/libs/meshopt_decoder.module.js';
 try{
  const cv=document.getElementById('gl');
- const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const coarseGL=matchMedia('(pointer:coarse)').matches;
+ const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:!coarseGL,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,coarseGL?1:1.25));
+ window.__setGLQuality=lvl=>{renderer.setPixelRatio(Math.min(devicePixelRatio||1,[1.25,1,.85][lvl]));resize();};renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.outputColorSpace=THREE.SRGBColorSpace;
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(45.9,1,.1,400);
  scene.add(new THREE.HemisphereLight(0xd6e6ff,0x4a2c12,1.75));scene.add(new THREE.AmbientLight(0x8fb8ff,.55));
