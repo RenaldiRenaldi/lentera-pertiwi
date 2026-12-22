@@ -1,15 +1,15 @@
-# LENTERA PERTIWI — Guardian of the Dawn
+# LENTERA PERTIWI: Guardian of the Dawn
 
-A miniature moonlit sea of tiny temple islands. Catch 5 golden fireflies,
-deliver their light to 3 candi bentar temple gates before dawn (3 minutes),
-and avoid the Kala statue fire zones.
+![LENTERA PERTIWI current cover](https://renaldirenaldi.github.io/lentera-paketb/cover-paketb4.png)
 
-Play: https://renaldirenaldi.github.io/lentera-pertiwi/
+Current version: **v2026.12.22-paketB4**. The old version that lived in this
+repository has been removed.
 
-Controls: WASD / arrows to move, SHIFT boost, P pause, M sound, L language
-(English default, Indonesian toggle), touch joystick on mobile.
+Play: https://renaldirenaldi.github.io/lentera-paketb/?v=paketB4
 
-The lantern boat, Kala guardians and temple gates are AI 3D assets generated
-with Meshy (text-to-image-to-3D, Meshy 6 Lite), optimized with
-gltf-transform. All other props and game logic are procedural code.
-Music and SFX are synthesized with WebAudio — no audio files.
+Demo video: https://youtu.be/lGqhgc6TYqs
+
+Sail a carved lantern boat across a miniature Indonesian sea, catch golden
+fireflies, deliver their light to three candi bentar temple gates, fight pirate
+guard ships, and face the Kala guardian. The lantern boat, Kala guardian head
+and temple gates are AI 3D assets generated with Meshy.
